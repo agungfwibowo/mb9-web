@@ -29,7 +29,7 @@ jobs:
       - name: Siapkan folder situs
         run: |
           mkdir _site
-          cp -r index.html privasi ringkas assets sw.js manifest.webmanifest robots.txt sitemap.xml .well-known _site/
+          cp -r index.html privasi ringkas assets sw.js manifest.webmanifest favicon.ico robots.txt sitemap.xml .well-known _site/
 
       - name: Pasang kunci SSH
         run: |

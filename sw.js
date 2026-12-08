@@ -3,7 +3,7 @@
    di lokasi acara. Naikkan VERSION setiap rilis: cache lama
    otomatis dibuang saat worker baru aktif.
    ========================================================= */
-const VERSION = 'mb9-1.1.423';
+const VERSION = 'mb9-1.1.424';
 // Versi aset diambil dari VERSION, jadi cukup satu kali naik versi dan URL
 // ?v= di sini selalu sama persis dengan yang ditulis index.html.
 const V = VERSION.slice(VERSION.indexOf('-') + 1);
@@ -59,7 +59,11 @@ self.addEventListener('message', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(d.urls.map(async (u) => {
     if (await c.match(u)) return;
     const same = new URL(u).origin === self.location.origin;
-    const res = await fetch(u, same ? undefined : { mode: 'no-cors' }).catch(() => null);
+    // Script CDN dimuat dengan crossorigin="anonymous" (tanpa cookie pihak
+    // ketiga) → simpan respons CORS, bukan opaque: respons opaque tidak boleh
+    // dipakai untuk menjawab permintaan mode cors.
+    const res = await fetch(u, same ? undefined : { mode: 'cors', credentials: 'omit' })
+      .catch(() => (same ? null : fetch(u, { mode: 'no-cors' }).catch(() => null)));
     if (res && (res.ok || res.type === 'opaque')) await c.put(u, res);
   }))));
 });
@@ -90,7 +94,9 @@ self.addEventListener('fetch', (e) => {
 
   // Aset (css/js/gambar/font): tampilkan dari cache, perbarui diam-diam di latar
   e.respondWith(
-    caches.match(req).then((hit) => {
+    caches.match(req).then((cached) => {
+      // Salinan opaque dari versi lama tidak sah untuk permintaan cors → abaikan
+      const hit = cached && cached.type === 'opaque' && req.mode === 'cors' ? undefined : cached;
       const net = fetch(req)
         .then((res) => {
           if (res && (res.ok || res.type === 'opaque')) putCopy(req, res);
