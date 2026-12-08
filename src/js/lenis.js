@@ -69,11 +69,14 @@ let fromY = null;
 // ekor Penyelenggara → footer.
 const isMobile = matchMedia('(max-width: 860px)');
 const tabletTouch = () => !finePointer && !isMobile.matches;
-const snapEls = [['#tentang', false, true], ['#layanan', false, true], ['#asatidz', true], ['#denah', false, true], ['#sponsor', false, false, true], ['#sponsor', false, true, false, true]]
-  .map(([s, both, exit, enter, mobile]) => ({ el: $(s), both, exit, enter, mobile })).filter((x) => x.el && !isOff(x.el)); // tersembunyi (D.sembunyi) → tak ikut snap
+// push: ambang dorongan khusus di HP (bagian layar). Ekor Denah → Brand
+// butuh ≥50% — dengan 25% dorongan jari biasa sudah memicu luncuran panjang
+// ke Brand, terasa kasar/memaksa.
+const snapEls = [['#tentang', false, true], ['#layanan', false, true], ['#asatidz', true], ['#denah', false, true, false, false, 0.5], ['#sponsor', false, false, true], ['#sponsor', false, true, false, true]]
+  .map(([s, both, exit, enter, mobile, push]) => ({ el: $(s), both, exit, enter, mobile, push })).filter((x) => x.el && !isOff(x.el)); // tersembunyi (D.sembunyi) → tak ikut snap
 const sectionTo = (y) => {
   const vh = innerHeight;
-  for (const { el, both, exit, enter, mobile } of snapEls) {
+  for (const { el, both, exit, enter, mobile, push } of snapEls) {
     if (mobile && !isMobile.matches) continue;
     // tablet sentuh (iPad dkk., >860px): section tinggi tidak dilabuhkan —
     // dorongan jari biasa sudah melewati ambang 25% layar, terasa memaksa
@@ -90,7 +93,8 @@ const sectionTo = (y) => {
       // berhenti saat ekor section ini terlihat → jangan ditarik masuk;
       // ekor hanya dilabuhkan bila gulirannya dimulai dari dalam zona
       if (snapDir < 0 && fromY != null && fromY >= b - 2) continue;
-      if (y > a + 2 && y < b - 2) return snapDir > 0 ? (y - a > vh * 0.25 ? b : a) : (y - a < vh * 0.75 ? a : b);
+      const k = push && isMobile.matches ? push : 0.25;
+      if (y > a + 2 && y < b - 2) return snapDir > 0 ? (y - a > vh * k ? b : a) : (y - a < vh * (1 - k) ? a : b);
       continue;
     }
     if (h > vh + 2) continue; // lebih tinggi dari layar → snap akan melompati isinya

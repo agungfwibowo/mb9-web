@@ -87,6 +87,11 @@ body > * { pointer-events: auto; }
 .footer__wa svg { width: 26px; height: 26px; fill: var(--lime); transition: transform .4s var(--ease); }
 .footer__wa:hover svg { transform: rotate(-12deg) scale(1.1); }
 .footer__wa:hover span { color: var(--lime); }
+.footer__social { display: flex; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+.footer__social a { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #c3f71959; border-radius: 50%; color: var(--lime); transition: background .3s, color .3s, transform .4s var(--ease); }
+.footer__social a:hover, .footer__social a:focus-visible { background: var(--lime); color: var(--ink); transform: translateY(-3px); }
+.footer__social a:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.footer__social svg { width: 20px; height: 20px; }
 .footer small { display: block; margin-top: 6px; font-size: 13px; }
 .footer__bottom { position: relative; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 30px; font-size: 13px; }
 /* ruang untuk tombol kembali ke atas (.totop) yang mengambang di kanan bawah */

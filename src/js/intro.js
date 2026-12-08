@@ -74,8 +74,11 @@ export const scrollAnims = () => {
   const STACK = '(max-width: 840px) and (min-height: 521px)';
   // Animasi masuk: di mode tumpukan yang dianimasikan track-nya, bukan kartu —
   // transform kartu dipegang timeline tumpukan (clearProps akan menghapusnya).
+  // Dipicu begitu section Layanan mulai masuk layar (atasnya menyentuh bawah
+  // layar). Dulu menunggu atas section mencapai 70% layar — di layar tinggi
+  // area kartu sudah terlihat kosong lebih dulu → kartu muncul terlambat.
   gsap.matchMedia().add({ stack: STACK, other: `not all and ${STACK}` }, (ctx) => {
-    gsap.from(ctx.conditions.stack ? track : '.lcard', { opacity: 0, y: 80, duration: .9, stagger: .1, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.layanan', start: 'top 70%', once: true } });
+    gsap.from(ctx.conditions.stack ? track : '.lcard', { opacity: 0, y: 80, duration: .6, stagger: .08, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.layanan', start: 'top bottom', once: true } });
   });
   // Pin horizontal hanya masuk akal kalau layarnya cukup tinggi. Di HP
   // landscape (±375px) judul + kartu mustahil muat, dan section yang di-pin
