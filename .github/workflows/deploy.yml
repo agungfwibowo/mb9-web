@@ -38,9 +38,21 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
 
+      # Diagnosis: IP runner + apakah host:port terjangkau dari GitHub. Nilai
+      # secret disamarkan di log, tapi panjangnya terlihat (spasi/baris baru
+      # tersembunyi akan membuat panjangnya tidak sesuai).
+      - name: Cek koneksi ke server
+        env:
+          H: ${{ secrets.SSH_HOST }}
+          P: ${{ secrets.SSH_PORT }}
+        run: |
+          echo "IP runner: $(curl -s4 ifconfig.me)"
+          echo "panjang SSH_HOST=${#H} SSH_PORT=${#P}"
+          nc -vz -w 15 "$H" "$P"
+
       - name: Kirim ke server
         run: |
           rsync -rlz --delete --chmod=D755,F644 \
             --exclude=.well-known/acme-challenge \
-            -e "ssh -p ${{ secrets.SSH_PORT }}" \
+            -e "ssh -p ${{ secrets.SSH_PORT }} -o ConnectTimeout=20" \
             _site/ "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.DEPLOY_PATH }}/"
