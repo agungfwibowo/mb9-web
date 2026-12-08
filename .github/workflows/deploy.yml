@@ -38,21 +38,27 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
 
-      # Diagnosis: IP runner + apakah host:port terjangkau dari GitHub. Nilai
-      # secret disamarkan di log, tapi panjangnya terlihat (spasi/baris baru
-      # tersembunyi akan membuat panjangnya tidak sesuai).
-      - name: Cek koneksi ke server
-        env:
-          H: ${{ secrets.SSH_HOST }}
-          P: ${{ secrets.SSH_PORT }}
-        run: |
-          echo "IP runner: $(curl -s4 ifconfig.me)"
-          echo "panjang SSH_HOST=${#H} SSH_PORT=${#P}"
-          nc -vz -w 15 "$H" "$P"
-
       - name: Kirim ke server
         run: |
           rsync -rlz --delete --chmod=D755,F644 \
             --exclude=.well-known/acme-challenge \
             -e "ssh -p ${{ secrets.SSH_PORT }} -o ConnectTimeout=20" \
             _site/ "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.DEPLOY_PATH }}/"
+
+      # Buang cache Cloudflare agar file tanpa ?v= (sw.js, index.html, gambar)
+      # langsung versi baru. Butuh secret CF_API_TOKEN (izin Zone > Cache Purge)
+      # dan CF_ZONE_ID; bila belum diisi, langkah ini dilewati dengan peringatan.
+      - name: Purge cache Cloudflare
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+        run: |
+          if [ -z "$CF_API_TOKEN" ] || [ -z "$CF_ZONE_ID" ]; then
+            echo "::warning::CF_API_TOKEN/CF_ZONE_ID belum diisi — purge Cloudflare dilewati"
+            exit 0
+          fi
+          res=$(curl -sS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}')
+          echo "$res" | jq -e '.success' >/dev/null || { echo "$res" | jq '.errors'; exit 1; }
+          echo "Cache Cloudflare dibersihkan"
