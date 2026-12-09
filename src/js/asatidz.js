@@ -455,10 +455,18 @@ addEventListener('load', centerSnap);
 // alamat muncul/hilang, dan rotasi. Isinya tetap berukuran svh (pasti muat).
 const asec = $('#asatidz');
 if (asec) {
-  let lastW = innerWidth, t = 0;
-  const fitH = () => {
+  let lastW = innerWidth, t = 0, pending = false;
+  // full = lebar berubah (rotasi). Selain itu = bilah alamat HP muncul/hilang
+  // (bersamaan dengan navbar muncul saat gulir ke atas): JANGAN refresh
+  // ScrollTrigger (pin Layanan dihitung dari innerHeight → spacer berubah →
+  // seluruh halaman di bawahnya meloncat) dan jangan koreksi gulir paksa
+  // (memotong luncuran jari). Bila section ada di atas layar, penyesuaian
+  // ditunda sampai section tak lagi di atas layar → tak ada yang bergeser.
+  const fitH = (full = true) => {
     const h = `${innerHeight}px`;
-    if (asec.style.getPropertyValue('--ast-h') === h) return;
+    if (asec.style.getPropertyValue('--ast-h') === h) { pending = false; return; }
+    if (!full && asec.getBoundingClientRect().top < 0) { pending = true; return; }
+    pending = false;
     // section sudah (sebagian) di atas layar → isi di bawahnya ikut bergeser;
     // gulir dikoreksi sebesar pergeseran nyata (Chrome kadang sudah
     // mengoreksinya sendiri lewat scroll anchoring → selisihnya 0)
@@ -471,7 +479,7 @@ if (asec) {
       const y = scrollY + shift;
       if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
     }
-    if (hasGsap) ScrollTrigger.refresh();
+    if (full && hasGsap) ScrollTrigger.refresh();
   };
   fitH();
   const queueFit = () => {
@@ -479,10 +487,11 @@ if (asec) {
     // lebar berubah = rotasi/ubah ukuran jendela → segera (+ ulang: iOS
     // melaporkan innerHeight final sedikit terlambat setelah rotasi);
     // hanya tinggi = bilah alamat → tunggu sampai tenang
-    if (innerWidth !== lastW) { lastW = innerWidth; requestAnimationFrame(fitH); t = setTimeout(fitH, 350); }
-    else t = setTimeout(fitH, 200);
+    if (innerWidth !== lastW) { lastW = innerWidth; requestAnimationFrame(() => fitH()); t = setTimeout(fitH, 350); }
+    else t = setTimeout(() => fitH(false), 200);
   };
   addEventListener('resize', queueFit);
+  addEventListener('scroll', () => { if (pending && asec.getBoundingClientRect().top >= 0) fitH(false); }, { passive: true });
   addEventListener('orientationchange', () => setTimeout(fitH, 350));
 }
 // Nama asatidz di jadwal → gulir ke section Asatidz, deretan kartunya digeser
