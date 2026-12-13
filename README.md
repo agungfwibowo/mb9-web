@@ -114,7 +114,8 @@ pakai path aset `../assets/...`, lalu tambahkan `'./nama/'` ke daftar `CORE` di 
 
 ## Checklist sebelum tayang
 
-- [ ] Hapus `<meta name="robots" content="noindex, nofollow">` di `index.html`, `privasi/index.html`, **dan** `ringkas/index.html`.
+- [ ] Hapus `<meta name="robots" content="noindex, nofollow">` di `index.html` dan `privasi/index.html`.
+      `ringkas/index.html` sengaja tetap `noindex, follow` (isinya duplikat beranda) dan tidak masuk sitemap.
 - [ ] Pastikan domain memakai HTTPS.
 - [ ] Buka situs dan cek Console browser: tidak boleh ada
       error `Content Security Policy`. Uji juga peta, menu Bagikan/QR, dan mode offline.

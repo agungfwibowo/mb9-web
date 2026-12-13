@@ -161,7 +161,20 @@ export const scrollAnims = () => {
       // Tiap langkah: kartu intip naik jadi kartu depan, kartu sesudahnya naik ke posisi intip.
       const pin = $('.layanan__pin'), PS = .92;
       const peekY = () => peekTop(pin) - track.offsetTop - track.offsetHeight * (1 - PS) / 2; // scale dari tengah
-      const offY = () => pin.clientHeight - track.offsetTop + 20;
+      // Posisi tunggu harus di bawah layar TERBESAR (100lvh, bilah alamat
+      // tersembunyi), bukan dasar pin: tinggi pin diukur saat bilah alamat
+      // Chrome tampil dan tidak dihitung ulang saat bilah itu hilang → layar
+      // jadi lebih tinggi dari pin dan kartu yang menunggu (mis. kartu CTA
+      // lime) ikut terlihat di celah bawah. PWA tidak punya bilah alamat.
+      const lvh = () => {
+        const p = document.createElement('div');
+        p.style.cssText = 'position:absolute;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';
+        document.body.append(p);
+        const h = p.offsetHeight;
+        p.remove();
+        return Math.max(h, innerHeight);
+      };
+      const offY = () => Math.max(pin.clientHeight, lvh()) - track.offsetTop + 20;
       const front = () => { // kartu terdepan = yang terakhir sudah naik ≥ separuh jalan dari posisi intip
         let f = 0;
         const half = peekY() / 2;
