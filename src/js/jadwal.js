@@ -87,6 +87,8 @@ export const JICONS = {
   // pita peresmian: pita membentang dengan simpul kupu-kupu di tengah
   pita: 'M2 12h5M17 12h5M12 12c-1.5-3-5-4.5-5-1.5s3.5 3 5 1.5zM12 12c1.5-3 5-4.5 5-1.5s-3.5 3-5 1.5zM12 12l-2.5 7M12 12l2.5 7',
   cincin: 'M12 21a6 6 0 1 1 0-12 6 6 0 0 1 0 12zM12 9l-2-2.5L12 4l2 2.5z',
+  // silang 8 lengan (penanda Lucky Draw di poster)
+  bintang: 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4',
   titik: 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z',
   masjid: 'M3 21h18M5 21v-8h14v8M12 3c-3.2 2-5 4.2-5 7h10c0-2.8-1.8-5-5-7zM12 3V1M10 21v-3a2 2 0 0 1 4 0v3',
   jam: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 2',
