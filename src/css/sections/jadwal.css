@@ -1,6 +1,6 @@
 /* ---------- Jadwal ---------- */
-.jadwal { background: var(--paper); background-image: linear-gradient(var(--grey-2) 1px, transparent 1px), linear-gradient(90deg, var(--grey-2) 1px, transparent 1px); background-size: 64px 64px; background-position: calc(50% + 32px) -1px; /* simetris: satu garis tepat di tengah */ }
-.jadwal::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, var(--paper) 80%); pointer-events: none; }
+.jadwal { background: #f5f5f3; background-image: linear-gradient(#dedddb 1px, transparent 1px), linear-gradient(90deg, #dedddb 1px, transparent 1px); background-size: 64px 64px; background-position: calc(50% + 32px) -1px; /* simetris: satu garis tepat di tengah */ }
+.jadwal::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, #f5f5f3 80%); pointer-events: none; }
 .jadwal .container { position: relative; }
 /* Simpan ke kalender — di mobile jadi dropdown <details>, di desktop dipaksa
    terbuka lewat JS (atribut open) dan summary-nya disembunyikan */
