@@ -504,7 +504,7 @@ const renderDay = (key, quiet) => {
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }
   if (hasGsap && !reduced && !quiet) {
-    gsap.fromTo(panel.children, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .04, ease: 'power3.out', clearProps: 'transform,opacity' });
+    gsap.fromTo(panel.children, { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .04, ease: 'power3.out', clearProps: 'transform,opacity' });
   }
 };
 // Grup Durasi ala tab hari: kartu yang muat tampil normal, sisanya diciutkan
