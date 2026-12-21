@@ -483,3 +483,13 @@
 .jchain__fold[aria-expanded="true"] svg { transform: none; }
 .jchain__fold b { margin-left: auto; font: inherit; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; }
 .jchain__fold:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+/* Silang 6 (asterisk) dekoratif — biru & lime, berputar pelan */
+.deco--star { width: clamp(42px, 5vw, 76px); animation: star-spin 24s linear infinite; }
+.deco--star-b { right: 4%; top: -10px; }
+.deco--star-g { right: calc(4% + clamp(34px, 4.6vw, 70px)); top: clamp(30px, 4vw, 60px); width: clamp(28px, 3.2vw, 48px); animation-direction: reverse; }
+@keyframes star-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .deco--star { animation: none; } }
+/* pasangan di kiri bawah section */
+.deco--star.deco--bl { right: auto; top: auto; }
+.deco--star-b.deco--bl { left: 0; bottom: calc(-1 * clamp(64px, 7vw, 104px)); }
+.deco--star-g.deco--bl { left: clamp(48px, 5.6vw, 84px); bottom: calc(-1 * clamp(40px, 4.4vw, 68px)); }
