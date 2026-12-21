@@ -63,6 +63,8 @@ const PERIODE = [
   { key: 'sore', label: 'Sore', to: 18 * 60 },
   { key: 'malam', label: 'Malam', to: 24 * 60 },
 ];
+// Open Gate: acara sepanjang hari → baris sendiri (Tabel: paling atas; Durasi: di bawah slider)
+const isGate = (r) => /open gate/i.test(r.title);
 export const toMin = (hhmm) => { const [h, m] = hhmm.split('.').map(Number); return h * 60 + m; };
 const periodeOf = (time) => { const s = toMin(time.split(' - ')[0]); return PERIODE.find((p) => s < p.to) || PERIODE[PERIODE.length - 1]; };
 export const JICONS = {
@@ -280,7 +282,7 @@ const renderDay = (key, quiet) => {
   panel.classList.toggle('is-past', past);
   const banner = past ? `<div class="jadwal__past mono"><span>Selesai</span> Rangkaian acara ${esc(day.full)} telah berakhir.</div>` : '';
   const rowHtml = (r) => `
-        <div class="jrow${pinkCls(r)}${jView === 'tabel' && r.group ? ' is-grp' : ''}" data-t="${esc(r.time)}"${r.group || (jView === 'durasi' && isGate(r)) ? '' : ' data-seq'}${ustAttr(r)}>
+        <div class="jrow${pinkCls(r)}${jView === 'tabel' && r.group ? ' is-grp' : ''}" data-t="${esc(r.time)}"${r.group || isGate(r) ? '' : ' data-seq'}${isGate(r) ? ' data-gate' : ''}${ustAttr(r)}>
           <time>${esc(r.time)}</time>
           <div><h3>${iconOf(r)}<span>${esc(r.title)}</span></h3>${noteHtml(r) ? `<p>${noteHtml(r)}</p>` : ''}</div>
           ${r.tag ? `<span class="tag">${esc(TAGS[r.tag] || r.tag)}</span>` : '<span></span>'}
@@ -313,7 +315,7 @@ const renderDay = (key, quiet) => {
     const gs = Math.min(...rg.map((x) => x[0])), ge = Math.max(...rg.map((x) => x[1]));
     const same = rg.every((x) => x[0] === gs);
     // kepala = rentang seluruh deretan; diberi kata agar tak terbaca sebagai jam kartu pertama
-    const head = same ? `Mulai <b>${fmtMin(gs)}</b>` : `Rentang <b>${fmtMin(gs)}</b> – <b>${fmtMin(ge)}</b>`;
+    const head = same ? `Mulai <b>${fmtMin(gs)}</b>` : 'Geser untuk melihat acara berikutnya';
     // acara dengan jam (selesai) yang sama → satu kartu, isinya berderet
     let cards = [];
     rs.forEach((r, i) => {
@@ -360,7 +362,6 @@ const renderDay = (key, quiet) => {
   // Malam agar tetap terasa bersambung; layanan/stan (punya group) tetap per
   // periode di bawahnya.
   // Open Gate (sepanjang hari) tidak ikut slider: jadi baris sendiri di bawahnya.
-  const isGate = (r) => /open gate/i.test(r.title);
   const chainRows = jView === 'durasi' ? rows.filter((r) => !r.group && !isGate(r)) : [];
   const gateRows = jView === 'durasi' ? rows.filter((r) => !r.group && isGate(r)) : [];
   // judul dari tag yang ada di rangkaian (urutan TAGS): mis. "Kajian & Talkshow"
@@ -395,12 +396,16 @@ const renderDay = (key, quiet) => {
       return gap + rowHtml(r);
     }).join('');
   };
+  // Daftar (list): Open Gate tepat di bawah bar abu-abu, sebelum acara pertama;
+  // Kartu (slider): baris di bawah slider.
+  const gateHtml = gateRows.map(rowHtml).join('');
+  const gateTop = secMode('panggung') === 'list' || chainRows.length < 2;
   const chain = chainRows.length
-    ? `${secHead('panggung', esc(chainTitle))}${secMode('panggung') === 'list' || chainRows.length < 2 ? `<div class="jchain"><button type="button" class="jchain__fold mono" aria-expanded="false" hidden></button>${asList(chainRows, true)}</div>` : durHtml({ rows: chainRows }, true)}`
+    ? `${secHead('panggung', esc(chainTitle))}${gateTop ? gateHtml : ''}${secMode('panggung') === 'list' || chainRows.length < 2 ? `<div class="jchain"><button type="button" class="jchain__fold mono" aria-expanded="false" hidden></button>${asList(chainRows, true)}</div>` : durHtml({ rows: chainRows }, true)}`
     : '';
   let lastP = null;
   const sections = [];
-  (jView === 'durasi' ? rows.filter((r) => r.group) : rows).forEach((r) => {
+  (jView === 'durasi' ? rows.filter((r) => r.group) : rows.filter((r) => !isGate(r))).forEach((r) => {
     const p = periodeOf(r.time);
     if (p !== lastP) sections.push({ p, rows: [] });
     sections[sections.length - 1].rows.push(r);
@@ -441,8 +446,8 @@ const renderDay = (key, quiet) => {
   // layanan/stan per periode di bawah dengan judul blok "Layanan Gratis & Kegiatan". Blok baru (mis. tenant) tinggal ditambah sebagai .jblock.
   const grpTitle = 'Layanan Gratis & Kegiatan';
   const content = jView === 'durasi'
-    ? [(chain || gateRows.length) && `<div class="jblock">${chain}${gateRows.map(rowHtml).join('')}</div>`, body && `<div class="jblock"><div class="jblock__title">${esc(grpTitle)}</div>${body}</div>`].filter(Boolean).join('')
-    : chain + body;
+    ? [(chain || gateRows.length) && `<div class="jblock">${chain}${chainRows.length && gateTop ? '' : gateHtml}</div>`, body && `<div class="jblock"><div class="jblock__title">${esc(grpTitle)}</div>${body}</div>`].filter(Boolean).join('')
+    : rows.filter(isGate).map(rowHtml).join('') + chain + body; // Tabel: Open Gate di paling atas, di luar Pagi/Siang/…
   panel.classList.toggle('has-blocks', rows.length > 0 && content.includes('class="jblock"'));
   panel.innerHTML = banner + (rows.length
     ? content
@@ -474,7 +479,7 @@ const renderDay = (key, quiet) => {
   // berikutnya) → disambung garis waktu bertitik di depan jamnya
   if (jView === 'tabel') {
     const all = $$('.jrow', panel);
-    const seq = all.filter((el) => !el.classList.contains('is-grp'));
+    const seq = all.filter((el) => !el.classList.contains('is-grp') && !el.hasAttribute('data-gate'));
     seq.forEach((el, i) => {
       el.classList.add('is-seq');
       el.classList.toggle('is-seq-first', i === 0);
