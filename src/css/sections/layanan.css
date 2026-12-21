@@ -1,5 +1,5 @@
 /* ---------- Layanan (pinned horizontal) ---------- */
-.layanan { background: var(--ink); color: var(--white); position: relative; overflow: hidden; }
+.layanan { background: var(--ink); color: var(--white); position: relative; overflow: hidden; padding-bottom: clamp(48px, 9vh, 110px); /* tambahan jarak di BAWAH area pin: tampak hanya setelah pin selesai, tidak mengubah jarak saat kartu bergeser */ }
 .layanan::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px); background-size: 64px 64px; background-position: calc(50% + 32px) 0; pointer-events: none; }
 /* Section ini di-pin: selama pin aktif isinya TIDAK bisa di-scroll vertikal,
    dan .layanan memotong luapannya (overflow: hidden). Karena itu semua ukuran
