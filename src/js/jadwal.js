@@ -280,7 +280,7 @@ const renderDay = (key, quiet) => {
   panel.classList.toggle('is-past', past);
   const banner = past ? `<div class="jadwal__past mono"><span>Selesai</span> Rangkaian acara ${esc(day.full)} telah berakhir.</div>` : '';
   const rowHtml = (r) => `
-        <div class="jrow${pinkCls(r)}${jView === 'tabel' && r.group ? ' is-grp' : ''}" data-t="${esc(r.time)}"${r.group ? '' : ' data-seq'}${ustAttr(r)}>
+        <div class="jrow${pinkCls(r)}${jView === 'tabel' && r.group ? ' is-grp' : ''}" data-t="${esc(r.time)}"${r.group || (jView === 'durasi' && isGate(r)) ? '' : ' data-seq'}${ustAttr(r)}>
           <time>${esc(r.time)}</time>
           <div><h3>${iconOf(r)}<span>${esc(r.title)}</span></h3>${noteHtml(r) ? `<p>${noteHtml(r)}</p>` : ''}</div>
           ${r.tag ? `<span class="tag">${esc(TAGS[r.tag] || r.tag)}</span>` : '<span></span>'}
@@ -359,7 +359,10 @@ const renderDay = (key, quiet) => {
   // kartu horizontal di atas (judul dari tag-nya, mis. "Kajian & Talkshow") — lepas dari Pagi/Siang/Sore/
   // Malam agar tetap terasa bersambung; layanan/stan (punya group) tetap per
   // periode di bawahnya.
-  const chainRows = jView === 'durasi' ? rows.filter((r) => !r.group) : [];
+  // Open Gate (sepanjang hari) tidak ikut slider: jadi baris sendiri di bawahnya.
+  const isGate = (r) => /open gate/i.test(r.title);
+  const chainRows = jView === 'durasi' ? rows.filter((r) => !r.group && !isGate(r)) : [];
+  const gateRows = jView === 'durasi' ? rows.filter((r) => !r.group && isGate(r)) : [];
   // judul dari tag yang ada di rangkaian (urutan TAGS): mis. "Kajian & Talkshow"
   const chainTags = Object.keys(TAGS).filter((k) => chainRows.some((r) => r.tag === k)).map((k) => TAGS[k]);
   const chainTitle = chainTags.length ? chainTags.join(', ').replace(/, ([^,]*)$/, ' & $1') : 'Acara Panggung';
@@ -438,7 +441,7 @@ const renderDay = (key, quiet) => {
   // layanan/stan per periode di bawah dengan judul blok "Layanan Gratis & Kegiatan". Blok baru (mis. tenant) tinggal ditambah sebagai .jblock.
   const grpTitle = 'Layanan Gratis & Kegiatan';
   const content = jView === 'durasi'
-    ? [chain && `<div class="jblock">${chain}</div>`, body && `<div class="jblock"><div class="jblock__title">${esc(grpTitle)}</div>${body}</div>`].filter(Boolean).join('')
+    ? [(chain || gateRows.length) && `<div class="jblock">${chain}${gateRows.map(rowHtml).join('')}</div>`, body && `<div class="jblock"><div class="jblock__title">${esc(grpTitle)}</div>${body}</div>`].filter(Boolean).join('')
     : chain + body;
   panel.classList.toggle('has-blocks', rows.length > 0 && content.includes('class="jblock"'));
   panel.innerHTML = banner + (rows.length
