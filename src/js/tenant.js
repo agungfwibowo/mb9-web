@@ -81,6 +81,21 @@ if (hideBtn) {
   new IntersectionObserver(([en]) => { allIn = en.isIntersecting; sync(); }).observe(all);
   new IntersectionObserver(([en]) => { toggleIn = en.isIntersecting; sync(); }).observe(toggle);
   toggle.addEventListener('click', () => requestAnimationFrame(sync));
+  // Mentok di akhir section: tombol fixed tidak boleh melewati batas bawah section
+  // (naik bersama gulir lewat margin-bawah, tanpa mengganggu translate show/hide).
+  const sec = all.closest('section') || all;
+  let stop = 0, ticking = false;
+  const clamp = () => {
+    ticking = false;
+    if (!hideBtn.classList.contains('is-in')) { if (stop) { stop = 0; hideBtn.style.marginBottom = ''; } return; }
+    const base = hideBtn.getBoundingClientRect().bottom + stop; // tepi bawah tanpa dorongan
+    const next = Math.max(0, Math.round(base - (sec.getBoundingClientRect().bottom - 24)));
+    if (next !== stop) { stop = next; hideBtn.style.marginBottom = next ? `${next}px` : ''; }
+  };
+  const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(clamp); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  new MutationObserver(queue).observe(hideBtn, { attributes: true, attributeFilter: ['class'] });
   hideBtn.addEventListener('click', () => { if (!all.hidden) toggle.click(); });
 }
 $('#tenantSearch').addEventListener('input', (e) => {
