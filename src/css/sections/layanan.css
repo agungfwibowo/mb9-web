@@ -49,7 +49,9 @@
 .lcard p b { color: var(--lime); transition: color .4s; }
 .lcard--cta.is-active p b { color: var(--ink); }
 .lcard__free { position: absolute; top: 28px; right: 28px; font: 700 12px/1 var(--mono); padding: 6px 9px; background: var(--white); color: var(--ink); letter-spacing: .08em; }
-.lcard--cta { background: var(--lime); color: var(--ink); justify-content: flex-end; }
+.lcard--cta { background: var(--lime); color: var(--ink); justify-content: flex-start; }
+.lcard--cta .btn { margin-top: auto; } /* tombol tetap di dasar kartu */
+.lcard--cta .lcard__num { margin-bottom: 18px; } /* judul menyusul tepat di bawah label, bukan terdorong ke dasar kartu */
 .lcard--cta h3 { font-size: clamp(28px, 3vw, 40px); }
 .lcard--cta.is-active { background: var(--white); }
 
