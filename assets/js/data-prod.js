@@ -143,7 +143,6 @@ window.MB9 = {
       { time: '10.00 - 17.00', title: 'Bekam', tag: 'layanan' },
       { time: '14.00 - 15.30', title: 'Kajian Ilmiah', note: 'Ustadz Gigih Surya Nugraha, SH (Umum)', tag: 'kajian' },
       { time: '16.00 - 16.30', title: 'Pengumuman & Pembagian Hadiah', note: 'Pemenang Lomba Musabaqah Hifdzul Qur\'an, Pidato, Adzan, Mewarnai, Kreasi Rasa, dan Kompetisi War Gel Blaster', tag: 'lomba' },
-      { time: '16.00 - 16.30', title: 'Lucky Draw Umroh Gratis', icon: 'bintang' },
       { time: '16.30 - 18.00', title: 'Penutupan Acara' },
     ],
   },
