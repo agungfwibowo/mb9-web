@@ -211,7 +211,9 @@
   .marquee__track { font-size: 13px; }
   .marquee__group { gap: 16px; padding: 12px 16px 12px 0; }
   .plist { gap: 16px; }
-  .plogo, .pgroup--main .plogo { width: calc(50% - 8px); height: 110px; padding: 10px; }
+  /* :not(.plogo--m) — tile marquee jangan ikut: 50% dari track max-content
+     melingkar → tiap tile melebar ribuan px dan slider tampil hitam */
+  .plogo:not(.plogo--m), .pgroup--main .plogo { width: calc(50% - 8px); height: 110px; padding: 10px; }
   .tema__copy > p:not(.kicker) { font-size: 14px; }
   .sec-sub { font-size: 16px; }
   .countdown { justify-content: center; }
