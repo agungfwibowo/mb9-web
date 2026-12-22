@@ -40,12 +40,19 @@
 /* full-bleed: keluar dari container, selebar layar */
 /* display:block — jangan warisi flex+center dari .plist: track yang lebih lebar
    dari layar jadi ditengahkan → ujung loop menyisakan ruang kosong di kanan */
-.plist--marquee { display: block; width: 100vw; margin-left: calc(50% - 50vw); overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+/* Tepi pudar pakai overlay gradien, BUKAN mask-image: mask memaksa track
+   (±8.000px+) dirender jadi satu tekstur GPU → melewati batas tekstur HP
+   (umumnya 8192px) dan Chrome Android menggambarnya hitam polos. */
+.plist--marquee { display: block; position: relative; width: 100vw; margin-left: calc(50% - 50vw); overflow: hidden; }
+.plist--marquee::before, .plist--marquee::after { content: ''; position: absolute; top: 0; bottom: 0; width: 4%; z-index: 1; pointer-events: none; }
+.plist--marquee::before { left: 0; background: linear-gradient(90deg, var(--paper), transparent); }
+.plist--marquee::after { right: 0; background: linear-gradient(-90deg, var(--paper), transparent); }
 .ptrack { display: flex; width: max-content; animation: marquee var(--dur, 90s) linear infinite; }
 .plist--marquee:hover .ptrack, .plist--marquee:focus-within .ptrack { animation-play-state: paused; }
 .plogo--m { flex: none; width: clamp(140px, 16vw, 172px); margin: 0 18px 0 0; aspect-ratio: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .plist--marquee { overflow: visible; mask-image: none; -webkit-mask-image: none; }
+  .plist--marquee { overflow: visible; }
+  .plist--marquee::before, .plist--marquee::after { display: none; }
   .ptrack { flex-wrap: wrap; justify-content: center; width: auto; animation: none; }
   .ptrack .plogo--m { margin-bottom: 18px; }
   .ptrack .plogo--dup { display: none; }
