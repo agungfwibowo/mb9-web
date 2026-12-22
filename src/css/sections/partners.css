@@ -28,6 +28,12 @@
 /* layar sentuh tak punya hover → logo langsung berwarna (abu-abu sulit dibaca) */
 @media (hover: none), (pointer: coarse) { .plogo img { filter: none; } }
 .plogo--dark { background: var(--ink); }
+/* Desktop: grid statis (Sponsor) dibuat lebih lebar dari kontainer agar muat 1 baris;
+   ubin menyusut rata (maks 270px) bila jumlahnya banyak. */
+@media (min-width: 1024px) {
+  .plist:not(.plist--marquee) { --pw: min(1440px, 100vw - 64px); flex-wrap: nowrap; width: var(--pw); margin-inline: calc((100% - var(--pw)) / 2); }
+  .plist:not(.plist--marquee) .plogo { flex: 0 1 270px; width: auto; min-width: 0; }
+}
 
 /* Grup "Didukung Oleh": banyak logo → auto-slide (reuse @keyframes marquee).
    Tiap tile bawa margin kanannya sendiri → translateX(-50%) tepat 1 set, mulus. */
