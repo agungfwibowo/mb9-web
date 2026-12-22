@@ -3,6 +3,11 @@
    yang dipakai lintas modul.
    --------------------------------------------------------- */
 export const D = window.MB9;
+// Versi rilis (dari ?v= di tag <script>, ikut naik tiap rilis) ditempel ke URL
+// logo → logo yang diganti dengan nama file sama langsung tampil versi baru,
+// tidak tertahan cache browser/service worker.
+const REL = (document.querySelector('script[src*="?v="]')?.src.match(/[?&]v=([^&#]+)/) || [])[1] || '';
+export const ver = (u) => (REL && u && !/[?&]v=/.test(u) ? `${u}${u.includes('?') ? '&' : '?'}v=${REL}` : u);
 export const $ = (s, c = document) => c.querySelector(s);
 export const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 export const root = document.documentElement;

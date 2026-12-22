@@ -1,9 +1,9 @@
-import { $, $$, D, esc, finePointer, hasGsap, lenis, logoTone, off, reduced } from './core.js';
+import { $, $$, D, esc, finePointer, hasGsap, lenis, logoTone, off, reduced, ver } from './core.js';
 import { lockNav, nav } from './navbar.js';
 import { lazyWatch } from './konten.js';
 
 // Tenant marquee + grid
-const tenants = D.tenants.map(([name, file, tone]) => ({ name, tone, src: `assets/img/tenant/${file}` }));
+const tenants = D.tenants.map(([name, file, tone]) => ({ name, tone, src: ver(`assets/img/tenant/${file}`) }));
 $('#tenantCount').dataset.count = tenants.length;
 const marquee = $('#tenantMarquee');
 const rows = [[], [], []];
@@ -111,7 +111,7 @@ $('#tenantSearch').addEventListener('input', (e) => {
 const plogo = ([n, s, tone], marq, dup) => {
   const url = D.links && D.links[n]; // logo dengan tautan di D.links → link ke situsnya
   const cls = `plogo${marq ? ' plogo--m' : ''}${dup ? ' plogo--dup' : ''}${tone === 'dark' ? ' plogo--dark' : ''}`;
-  const img = `<img class="lazy-img" data-src="${esc(s)}" alt="${dup ? '' : esc(n)}" decoding="async">`;
+  const img = `<img class="lazy-img" data-src="${esc(ver(s))}" alt="${dup ? '' : esc(n)}" decoding="async">`;
   return url
     ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(n)} — buka situs" data-cursor="Buka"${dup ? ' tabindex="-1" aria-hidden="true"' : ''}>${img}</a>`
     : `<div class="${cls}" title="${esc(n)}"${dup ? ' aria-hidden="true"' : ''}>${img}</div>`;

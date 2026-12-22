@@ -1,4 +1,4 @@
-import { $, $$, D, esc, hasGsap, lenis, logoTone, reduced, root, stripIndex } from './core.js';
+import { $, $$, D, esc, hasGsap, lenis, logoTone, reduced, root, stripIndex, ver } from './core.js';
 import { lockNav } from './navbar.js';
 import { MB9_LOGO, shareMenu } from './bagikan.js';
 import { JICONS, dayLabel, fmtMin, iconKey, openDayAt, tendaNos, toMin, wibNow } from './jadwal.js';
@@ -42,7 +42,7 @@ const tenantAt = {};
 const owners = [...D.tenants, ...(D.boothOwners || [])];
 const tenantNames = new Set(owners.map((t) => t[0]));
 // pemilik tanpa file logo (mis. layanan Donor Darah) → tooltip memakai ikon layanan
-const tenantLogo = Object.fromEntries(owners.filter(([, file]) => file).map(([name, file, tone]) => [name, { src: `assets/img/tenant/${file}`, dark: tone === 'dark' }]));
+const tenantLogo = Object.fromEntries(owners.filter(([, file]) => file).map(([name, file, tone]) => [name, { src: ver(`assets/img/tenant/${file}`), dark: tone === 'dark' }]));
 (D.placements || []).forEach(([name, from, to = from]) => {
   if (!tenantNames.has(name)) console.warn(`[denah] tenant "${name}" tidak ada di daftar tenants`);
   for (let n = from; n <= to; n++) tenantAt[n] = name;

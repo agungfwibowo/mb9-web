@@ -66,6 +66,9 @@
   sizeBtns.forEach((b) => b.addEventListener('click', () => setSize(b.dataset.ukuran, true)));
 
   const D = window.MB9;
+  // versi rilis (?v= di tag <script>) ditempel ke URL logo → logo yang diganti
+  // dengan nama file sama langsung tampil baru, tak tertahan cache
+  const REL = (document.querySelector('script[src*="?v="]')?.src.match(/[?&]v=([^&#]+)/) || [])[1] || '';
   if (!D || !Array.isArray(D.days) || !D.days.length) return;
 
   // Fitur yang disembunyikan sementara (D.sembunyi di data-prod.js) — sama
@@ -303,7 +306,7 @@
       const ph = el('div', `logo__img${t.tone === 'dark' ? ' is-dark' : ''}`);
       const img = Object.assign(document.createElement('img'), { alt: '', loading: 'lazy', decoding: 'async' });
       if (autoBg) img.addEventListener('load', () => fitBg(img), { once: true });
-      img.src = `../${t.src}`;
+      img.src = `../${t.src}${REL && !/[?&]v=/.test(t.src) ? `${t.src.includes('?') ? '&' : '?'}v=${REL}` : ''}`;
       ph.append(img);
       const nama = el('div', 'logo__nama', t.name);
       if (t.sub) nama.append(el('small', '', t.sub));
