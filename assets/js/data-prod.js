@@ -284,7 +284,11 @@ window.MB9 = {
       logos: [
         ['Hanya Pagi', 'assets/img/sponsor/hanya-pagi.webp'],
         ['SJP Wisata Tour & Travel', 'assets/img/sponsor/indonesia-mengaji.webp'],
-        ['Uwais Tour', 'assets/img/sponsor/uwais-tour.webp'],
+        ['Mabit Management', 'assets/img/sponsor/mabit-management.webp'],
+        ['Sanobar Foundation', 'assets/img/sponsor/sanobar-foundation.webp'],
+        ['Dimsum Qoqom', 'assets/img/sponsor/dimsum-qoqom.webp', 'dark'], // transparan + tulisan putih
+        // HIDE: tidak ada di folder "Logo Sponsor" baru (pindah ke folder Logo Tenant)
+        // ['Uwais Tour', 'assets/img/sponsor/uwais-tour.webp'],
       ],
     },
     {
