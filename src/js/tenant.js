@@ -106,23 +106,36 @@ $('#tenantSearch').addEventListener('input', (e) => {
 });
 
 // Partners
-$('#partners').innerHTML = D.partners.map((g, gi) => `
+// Satu tile logo. marq: varian marquee (lebih kecil). dup: salinan untuk loop
+// (disembunyikan dari pembaca layar & urutan Tab agar tak terbaca dua kali).
+const plogo = ([n, s, tone], marq, dup) => {
+  const url = D.links && D.links[n]; // logo dengan tautan di D.links → link ke situsnya
+  const cls = `plogo${marq ? ' plogo--m' : ''}${dup ? ' plogo--dup' : ''}${tone === 'dark' ? ' plogo--dark' : ''}`;
+  const img = `<img class="lazy-img" data-src="${esc(s)}" alt="${dup ? '' : esc(n)}" decoding="async">`;
+  return url
+    ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(n)} — buka situs" data-cursor="Buka"${dup ? ' tabindex="-1" aria-hidden="true"' : ''}>${img}</a>`
+    : `<div class="${cls}" title="${esc(n)}"${dup ? ' aria-hidden="true"' : ''}>${img}</div>`;
+};
+$('#partners').innerHTML = D.partners.map((g, gi) => {
+  // grup dengan banyak logo (marquee: true) → auto-slide; lainnya → grid statis
+  const body = g.marquee
+    ? `<div class="plist plist--marquee"><div class="ptrack" style="--dur:${g.logos.length * 4}s">${g.logos.map((l) => plogo(l, true, false)).join('')}${g.logos.map((l) => plogo(l, true, true)).join('')}</div></div>`
+    : `<div class="plist">${g.logos.map((l) => plogo(l, false, false)).join('')}</div>`;
+  return `
     <div class="pgroup${gi === 0 ? ' pgroup--main' : ''}">
       <h3>${esc(g.group)}</h3>
-      <div class="plist">${g.logos.map(([n, s, tone]) => {
-      // logo dengan tautan di D.links menjadi link ke situsnya
-      const url = D.links && D.links[n];
-      const cls = `plogo${tone === 'dark' ? ' plogo--dark' : ''}`;
-      const img = `<img class="lazy-img" data-src="${esc(s)}" alt="${esc(n)}" decoding="async">`;
-      return url
-        ? `
-        <a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(n)} — buka situs" data-cursor="Buka">${img}</a>`
-        : `
-        <div class="${cls}" title="${esc(n)}">${img}</div>`;
-    }).join('')}
-      </div>
-    </div>`).join('');
+      ${body}
+    </div>`;
+}).join('');
 lazyWatch($('#partners'));
+// Latar tile marquee menyesuaikan logonya (logoTone) — logo berlatar hitam/abu
+// menyatu dengan kotak, tak jadi persegi mencolok di atas putih.
+$('#partners').addEventListener('load', (e) => {
+  const img = e.target;
+  if (img.tagName !== 'IMG') return;
+  const box = img.closest('.plogo--m');
+  if (box && !box.classList.contains('plogo--dark') && img.naturalWidth) box.style.backgroundColor = logoTone(img);
+}, true);
 
 // Hotline
 if (D.hotline) { $('#hotline').href = D.hotline.wa; $('#locWa').href = D.hotline.wa; $('#hotlineLabel').textContent = D.hotline.label; }

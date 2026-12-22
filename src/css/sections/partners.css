@@ -29,4 +29,20 @@
 @media (hover: none), (pointer: coarse) { .plogo img { filter: none; } }
 .plogo--dark { background: var(--ink); }
 
+/* Grup "Didukung Oleh": banyak logo → auto-slide (reuse @keyframes marquee).
+   Tiap tile bawa margin kanannya sendiri → translateX(-50%) tepat 1 set, mulus. */
+/* full-bleed: keluar dari container, selebar layar */
+/* display:block — jangan warisi flex+center dari .plist: track yang lebih lebar
+   dari layar jadi ditengahkan → ujung loop menyisakan ruang kosong di kanan */
+.plist--marquee { display: block; width: 100vw; margin-left: calc(50% - 50vw); overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.ptrack { display: flex; width: max-content; animation: marquee var(--dur, 90s) linear infinite; }
+.plist--marquee:hover .ptrack, .plist--marquee:focus-within .ptrack { animation-play-state: paused; }
+.plogo--m { flex: none; width: clamp(140px, 16vw, 172px); margin: 0 18px 0 0; aspect-ratio: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .plist--marquee { overflow: visible; mask-image: none; -webkit-mask-image: none; }
+  .ptrack { flex-wrap: wrap; justify-content: center; width: auto; animation: none; }
+  .ptrack .plogo--m { margin-bottom: 18px; }
+  .ptrack .plogo--dup { display: none; }
+}
+
 

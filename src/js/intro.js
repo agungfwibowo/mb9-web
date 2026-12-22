@@ -339,8 +339,16 @@ export const scrollAnims = () => {
   // lokasi
   gsap.from('.loc-card', { x: -80, opacity: 0, duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: '.lokasi', start: 'top 70%', once: true } });
 
-  // partners
-  $$('.pgroup').forEach((g) => gsap.fromTo($$('.plogo', g), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .7, stagger: .08, ease: 'power3.out', clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: g, start: 'top 90%', once: true } }));
+  // partners: grup grid → stagger per logo; grup marquee → fade sekali saja
+  // (tile terlalu banyak untuk di-stagger, kalau tidak muncul kelamaan)
+  $$('.pgroup').forEach((g) => {
+    const marq = g.querySelector('.plist--marquee');
+    if (marq) {
+      gsap.fromTo(marq, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power3.out', clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: g, start: 'top 90%', once: true } });
+    } else {
+      gsap.fromTo($$('.plogo', g), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .7, stagger: .08, ease: 'power3.out', clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: g, start: 'top 90%', once: true } });
+    }
+  });
 
   // footer big text
   gsap.from('.footer__grid > *', { y: 40, opacity: 0, duration: .8, stagger: .1, ease: 'power3.out', scrollTrigger: { trigger: '#footerEnd', start: 'top 70%', once: true } }); // footer sticky → ukur dari akhir main
