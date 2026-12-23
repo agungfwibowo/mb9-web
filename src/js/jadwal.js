@@ -81,6 +81,24 @@ const stageSet = (rows) => {
     return !cand.some((o) => { const [c, d] = sp(o); return o !== r && c >= a && d <= b && d - c < b - a; });
   }));
 };
+// Layanan hari ini (Durasi): dibagi menurut jam WIB — sedang buka / belum buka /
+// sudah tutup. null bila bukan hari acara (tampilan per periode biasa).
+const liveSplit = (key) => {
+  const day = D.days.find((d) => d.key === key);
+  const now = wibNow();
+  if (jView !== 'durasi' || !day || day.iso !== now.iso) return null;
+  const rows = (D.jadwal && D.jadwal[key]) || [];
+  const stage = stageSet(rows);
+  const sp = (r) => r.time.split(' - ').map(toMin);
+  const par = rows.filter((r) => !isGate(r) && !stage.has(r))
+    .sort((a, b) => sp(a)[0] - sp(b)[0] || sp(a)[1] - sp(b)[1]);
+  const open = par.filter((r) => sp(r)[0] <= now.min && now.min < sp(r)[1]);
+  const wait = par.filter((r) => now.min < sp(r)[0]);
+  const done = par.filter((r) => now.min >= sp(r)[1]);
+  const sig = [open, wait].map((l) => l.map((r) => rows.indexOf(r)).join(',')).join('|');
+  return { open, wait, done, sig };
+};
+let liveSig = '';
 const periodeOf = (time) => { const s = toMin(time.split(' - ')[0]); return PERIODE.find((p) => s < p.to) || PERIODE[PERIODE.length - 1]; };
 export const JICONS = {
   toko: 'M3 9 5 4h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9ZM5 13v7h14v-7M10 20v-4h4v4',
@@ -256,6 +274,9 @@ let panelH = 0;
 // satu tombol di atas daftar (hemat scroll). Hanya selama masih ada acara
 // berikutnya — kalau semua sudah selesai, semuanya tampil lagi.
 let pastOpen = false;
+// Daftar layanan hari ini: yang sudah tutup diciutkan jadi tombol yang sama,
+// selama masih ada layanan yang buka / belum buka.
+let doneOpen = false;
 // Layanan & kegiatan (blok tanpa rangkaian panggung): yang sudah selesai
 // turun ke bawah periodenya; urutan asal disimpan di data-ord agar bisa pulih.
 const sinkDone = () => {
@@ -272,6 +293,16 @@ const sinkDone = () => {
   });
 };
 const syncFold = () => {
+  const box = $('.jfold', panel);
+  if (box) {
+    const b = $('.jfold__btn', box);
+    const n = $$(':scope > .jrow', box).length;
+    const fold = n > 0 && box.dataset.rest === '1';
+    box.classList.toggle('is-folded', fold && !doneOpen);
+    b.hidden = !fold;
+    b.setAttribute('aria-expanded', String(doneOpen));
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>${n} layanan sudah tutup</span><b>${doneOpen ? 'Sembunyikan' : 'Tampilkan'}</b>`;
+  }
   const chain = $('.jchain', panel);
   if (!chain) return;
   const btn = $('.jchain__fold', chain);
@@ -290,7 +321,7 @@ const syncFold = () => {
 };
 // quiet: render ulang tanpa animasi masuk (mis. ganti Kartu/Daftar satu blok)
 const renderDay = (key, quiet) => {
-  if (key !== currentKey) pastOpen = false;
+  if (key !== currentKey) { pastOpen = false; doneOpen = false; }
   currentKey = key;
   const day = D.days.find((d) => d.key === key);
   const rows = (D.jadwal && D.jadwal[key]) || [];
@@ -429,7 +460,12 @@ const renderDay = (key, quiet) => {
     : '';
   let lastP = null;
   const sections = [];
-  (jView === 'durasi' ? rows.filter(par) : rows.filter((r) => !isGate(r))).forEach((r) => {
+  // Durasi: urut jam mulai (lalu selesai) sebelum dipecah per periode — susunan
+  // data tak selalu urut jam (mis. Khitanan 08.00 di bawah Mata 08.30, Nikah
+  // 13.30 di antara acara 10.00) sehingga Daftar & periode bisa terpecah/salah urut.
+  const spT = (r) => r.time.split(' - ').map(toMin);
+  const byTimeAsc = (a, b) => spT(a)[0] - spT(b)[0] || spT(a)[1] - spT(b)[1];
+  (jView === 'durasi' ? rows.filter(par).sort(byTimeAsc) : rows.filter((r) => !isGate(r))).forEach((r) => {
     const p = periodeOf(r.time);
     if (p !== lastP) sections.push({ p, rows: [] });
     sections[sections.length - 1].rows.push(r);
@@ -451,7 +487,17 @@ const renderDay = (key, quiet) => {
   // Tabel (& Daftar di Durasi): urut sesuai susunan di data-prod.js (atau `order`
   // bila diisi: kecil duluan, default 0); sort() stabil → yang setara tetap urutan data
   const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
-  const body = sections.map((sec) => {
+  const split = liveSplit(key);
+  liveSig = split ? split.sig : '';
+  // Hari acara: yang sedang buka tampil sebagai baris (blok) di atas; yang belum
+  // buka tetap slider kartu tepat di bawahnya (tanpa bar judul — label status
+  // per baris/kartu sudah cukup); yang sudah tutup paling bawah.
+  const body = split ? [
+    split.open.length && split.open.map(rowHtml).join(''),
+    split.wait.length && (split.wait.length > 1 ? durHtml({ rows: split.wait }) : rowHtml(split.wait[0])),
+    // sudah tutup: dilipat di balik tombol selama masih ada yang buka/belum buka
+    split.done.length && `<div class="jfold" data-rest="${split.open.length + split.wait.length ? 1 : 0}"><button type="button" class="jchain__fold jfold__btn mono" aria-expanded="false" hidden></button>${split.done.map(rowHtml).join('')}</div>`,
+  ].filter(Boolean).join('') : sections.map((sec) => {
     if (jView === 'durasi') {
       const starts = new Map();
       sec.rows.forEach((r) => {
@@ -459,8 +505,8 @@ const renderDay = (key, quiet) => {
         if (!starts.has(s)) starts.set(s, []);
         starts.get(s).push(r);
       });
-      // Daftar: urutan sama dengan Tabel (susunan data / field order)
-      const html = secMode(sec.p.key) === 'list' ? [...sec.rows].sort(byOrder).map(rowHtml).join('') : [...starts.entries()].sort((a, b) => a[0] - b[0])
+      // Daftar: urut jam mulai (lalu selesai); field `order` tetap didahulukan bila diisi
+      const html = secMode(sec.p.key) === 'list' ? [...sec.rows].sort((a, b) => byOrder(a, b) || byTimeAsc(a, b)).map(rowHtml).join('') : [...starts.entries()].sort((a, b) => a[0] - b[0])
         .map(([, list]) => (list.length > 1 ? durHtml({ rows: list }) : rowHtml(list[0]))).join('');
       return `${secHead(sec.p.key, perLabel(sec))}${html}`;
     }
@@ -631,6 +677,8 @@ const firstActive = (rail) => {
 // Perbarui status; baris Durasi digeser ke kartu aktif HANYA bila ada kartu
 // yang baru tutup — geseran manual pengunjung tidak diganggu tiap menit.
 const refreshLive = () => {
+  const split = currentKey && liveSplit(currentKey);
+  if ((split ? split.sig : '') !== liveSig) renderDay(currentKey, true);
   markLive();
   $$('.jrail', panel).forEach((rail) => {
     const to = firstActive(rail);
@@ -725,6 +773,7 @@ panel.addEventListener('click', (e) => {
   }
 });
 panel.addEventListener('click', (e) => {
+  if (e.target.closest('.jfold__btn')) { doneOpen = !doneOpen; syncFold(); return; }
   if (e.target.closest('.jchain__fold')) { pastOpen = !pastOpen; syncFold(); return; }
   const b = e.target.closest('.jdur__nav button');
   if (b) {

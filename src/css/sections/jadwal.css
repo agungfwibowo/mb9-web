@@ -240,6 +240,8 @@
 .jrow:not(.is-seq):not(.is-thru) { padding-left: 24px; }
 /* Open Gate di atas/antara rangkaian panggung: sejajar dengan baris bertitik di bawahnya (tanpa titik) */
 .jrow[data-gate]:not(.is-seq):not(.is-thru) { padding-left: 40px; }
+/* Open Gate di bawah slider Kartu: tak ada baris bertitik di dekatnya → sejajar dengan baris layanan */
+.jdur + .jrow[data-gate]:not(.is-seq):not(.is-thru) { padding-left: 24px; }
 .jrow.is-seq::before, .jrow.is-thru::before { content: ""; position: absolute; left: 19px; top: 0; bottom: 0; width: 2px; background: var(--grey); }
 .jrow.is-thru::before { background: repeating-linear-gradient(to bottom, var(--grey) 0 5px, transparent 5px 10px); }
 .jrow.is-seq-first::before { top: var(--dot-y); }
@@ -410,6 +412,11 @@
 .jrow.jrow--gap { background: repeating-linear-gradient(-45deg, var(--white) 0 10px, #f7f7f5 10px 20px); }
 .jrow.jrow--gap:hover { background: var(--lime-3); }
 .jrow--gap h3, .jrow--gap time { color: var(--ink-3); }
+/* jeda: judul + keterangan satu baris ("Ishoma · Istirahat, sholat & makan · Dzuhur ± 12.15") */
+.jrow--gap > div { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; }
+.jrow--gap h3 { align-items: center; }
+.jrow--gap p { margin: 0; padding-left: 0; }
+.jrow--gap p::before { content: '·'; margin-right: 10px; }
 .jrow--gap .jico { stroke: var(--ink-3); }
 .jrow--gap.is-seq::before { background: repeating-linear-gradient(to bottom, var(--grey) 0 5px, transparent 5px 10px); }
 .jrow--gap.is-seq::after { background: var(--white); border: 2px solid var(--grey); box-sizing: border-box; }
@@ -478,6 +485,7 @@
 
 /* Daftar Kajian & Talkshow: acara yang sudah selesai dilipat jadi satu tombol (lihat syncFold di jadwal.js) */
 .jchain.is-folded > .jrow.is-done { display: none; }
+.jfold.is-folded > .jrow { display: none; }
 .jchain__fold { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 24px 12px 40px; border: 0; border-bottom: 1px solid var(--grey-2); background: var(--paper); font: 700 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--grey-2); cursor: pointer; text-align: left; transition: background .25s, color .25s; }
 .jchain__fold[hidden] { display: none; }
 .jchain__fold:hover { background: var(--lime-3); color: var(--ink); }
