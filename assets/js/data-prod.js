@@ -92,7 +92,7 @@ window.MB9 = {
       { time: '16.00 - 18.00', title: 'Pembukaan', note: 'Walikota Medan' },
       { time: '16.00 - 18.00', title: 'Kajian Ilmiah', note: 'Ustadz Ali Nur Medan (Umum)', tag: 'kajian' },
       { time: '19.00 - 20.00', title: 'Kajian Ilmiah', note: 'Ustadz Nuruddin Al Bukhori (Umum)', tag: 'kajian' },
-      { time: '19.00 - 20.00', title: 'Takshow: Fenomena LGBT & Infeksi Menular Seksual', tag: 'talkshow' },
+      { time: '19.00 - 20.00', title: 'Talkshow: Fenomena LGBT & Infeksi Menular Seksual', tag: 'talkshow' },
     ],
     d3: [
       { time: '08.00 - 21.00', title: 'Open Gate Bazar dan Foodcourt' },
