@@ -122,6 +122,10 @@ export const JICONS = {
   cincin: 'M12 21a6 6 0 1 1 0-12 6 6 0 0 1 0 12zM12 9l-2-2.5L12 4l2 2.5z',
   // silang 8 lengan (penanda Lucky Draw di poster)
   bintang: 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4',
+  // balon mainan dengan simpul & tali berkelok (Kids Zone)
+  balon: 'M12 2.5a5.5 5.5 0 0 1 5.5 5.5c0 3.8-3 7-5.5 7s-5.5-3.2-5.5-7A5.5 5.5 0 0 1 12 2.5zM10.8 16.5h2.4L12 15zM12 16.5c-1.5 1.5 1.5 3 0 5M9.5 6.5a2.5 2.5 0 0 1 2-1.5',
+  // dumbel (latihan fisik)
+  dumbel: 'M7 7v10M4.5 9v6M17 7v10M19.5 9v6M2.5 12h2M7 12h10M19.5 12h2',
   titik: 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z',
   masjid: 'M3 21h18M5 21v-8h14v8M12 3c-3.2 2-5 4.2-5 7h10c0-2.8-1.8-5-5-7zM12 3V1M10 21v-3a2 2 0 0 1 4 0v3',
   jam: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 2',
@@ -130,8 +134,8 @@ export const JICONS = {
 // Ikon dipilih dari kata kunci judul; r.icon di data-prod.js bisa menimpanya.
 const ICON_RULES = [
   [/bazar|foodcourt/, 'toko'], [/khitan/, 'grup'], [/lomba|musabaqah|grand final/, 'piala'],
-  [/donor/, 'tetes'], [/periksa|kesehatan/, 'nadi'], [/bekam/, 'bekam'], [/cut|cukur/, 'gunting'],
-  [/konsultasi/, 'obrolan'], [/nikah/, 'cincin'], [/muslimah/, 'muslimah'], [/talkshow/, 'talkshow'], [/kajian/, 'mic'],
+  [/donor/, 'tetes'], [/training|senam|olahraga/, 'dumbel'], [/periksa|kesehatan/, 'nadi'], [/bekam/, 'bekam'], [/cut|cukur/, 'gunting'],
+  [/konsultasi/, 'obrolan'], [/nikah/, 'cincin'], [/kids|anak-anak|bermain/, 'balon'], [/muslimah/, 'muslimah'], [/talkshow/, 'talkshow'], [/kajian/, 'mic'],
   [/macrame|workshop|kerajinan|jahit|rajut/, 'benang'], [/pembukaan|penutupan|peresmian/, 'pita'],
 ];
 const TAG_ICON = { lomba: 'piala', kajian: 'mic', talkshow: 'talkshow' };
