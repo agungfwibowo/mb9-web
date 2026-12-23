@@ -66,6 +66,21 @@ const PERIODE = [
 // Open Gate: acara sepanjang hari → baris sendiri (Tabel: paling atas; Durasi: di bawah slider)
 const isGate = (r) => /open gate/i.test(r.title);
 export const toMin = (hhmm) => { const [h, m] = hhmm.split('.').map(Number); return h * 60 + m; };
+// Rangkaian panggung (timeline): hanya acara yang memang bersambung dalam satu
+// hari — kajian, talkshow, acara tanpa tag (Pembukaan, Lucky Draw, Penutupan),
+// serta Musabaqah & Pengumuman pemenang. Layanan & lomba lain berjalan paralel
+// sepanjang hari → bukan timeline. Acara "payung" yang membungkus acara panggung
+// lain (mis. Workshop 08.00 - 10.00 di atas Musabaqah, Public Speaking 08.00 - 12.00
+// di atas Kajian 10.00) juga dikeluarkan. Jam sama persis = berdampingan (1 kartu).
+const STAGE_LOMBA = /musabaqah|pengumuman/i;
+const stageSet = (rows) => {
+  const sp = (r) => r.time.split(' - ').map(toMin);
+  const cand = rows.filter((r) => !r.group && !isGate(r) && r.tag !== 'layanan' && (r.tag !== 'lomba' || STAGE_LOMBA.test(r.title)));
+  return new Set(cand.filter((r) => {
+    const [a, b] = sp(r);
+    return !cand.some((o) => { const [c, d] = sp(o); return o !== r && c >= a && d <= b && d - c < b - a; });
+  }));
+};
 const periodeOf = (time) => { const s = toMin(time.split(' - ')[0]); return PERIODE.find((p) => s < p.to) || PERIODE[PERIODE.length - 1]; };
 export const JICONS = {
   toko: 'M3 9 5 4h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9ZM5 13v7h14v-7M10 20v-4h4v4',
@@ -279,12 +294,15 @@ const renderDay = (key, quiet) => {
   currentKey = key;
   const day = D.days.find((d) => d.key === key);
   const rows = (D.jadwal && D.jadwal[key]) || [];
+  const stage = stageSet(rows);
+  // paralel = bukan bagian rangkaian panggung (layanan/stan, lomba paralel)
+  const par = (r) => !isGate(r) && !stage.has(r);
   const past = isPast(day);
   panel.setAttribute('aria-labelledby', `tab-${key}`);
   panel.classList.toggle('is-past', past);
   const banner = past ? `<div class="jadwal__past mono"><span>Selesai</span> Rangkaian acara ${esc(day.full)} telah berakhir.</div>` : '';
   const rowHtml = (r) => `
-        <div class="jrow${pinkCls(r)}${jView === 'tabel' && r.group ? ' is-grp' : ''}" data-t="${esc(r.time)}"${r.group || isGate(r) ? '' : ' data-seq'}${isGate(r) ? ' data-gate' : ''}${ustAttr(r)}>
+        <div class="jrow${pinkCls(r)}${jView === 'tabel' && par(r) ? ' is-grp' : ''}" data-t="${esc(r.time)}"${par(r) || isGate(r) ? '' : ' data-seq'}${isGate(r) ? ' data-gate' : ''}${ustAttr(r)}>
           <time>${esc(r.time)}</time>
           <div><h3>${iconOf(r)}<span>${esc(r.title)}</span></h3>${noteHtml(r) ? `<p>${noteHtml(r)}</p>` : ''}</div>
           ${r.tag ? `<span class="tag">${esc(TAGS[r.tag] || r.tag)}</span>` : '<span></span>'}
@@ -356,7 +374,7 @@ const renderDay = (key, quiet) => {
         <div class="jcard${c.items.every((r) => r.akhwat) ? ' is-pink' : ''}">
           <span class="jcard__edge" aria-hidden="true" data-t="${c.label}"></span>
           <div class="jstop"><i aria-hidden="true"></i><time>${c.label}</time></div>${c.items.map((r) => `
-          <div class="jcard__item${pinkCls(r)}" data-t="${esc(r.time)}"${r.group ? '' : ' data-seq'}${ustAttr(r)}>
+          <div class="jcard__item${pinkCls(r)}" data-t="${esc(r.time)}"${par(r) ? '' : ' data-seq'}${ustAttr(r)}>
             <h3>${iconOf(r)}<span>${esc(r.title)}</span></h3>
             ${noteHtml(r) ? `<p>${noteHtml(r)}</p>` : ''}
             ${r.tag ? `<span class="tag">${esc(TAGS[r.tag] || r.tag)}</span>` : ''}
@@ -368,8 +386,8 @@ const renderDay = (key, quiet) => {
   // Malam agar tetap terasa bersambung; layanan/stan (punya group) tetap per
   // periode di bawahnya.
   // Open Gate (sepanjang hari) tidak ikut slider: jadi baris sendiri di bawahnya.
-  const chainRows = jView === 'durasi' ? rows.filter((r) => !r.group && !isGate(r)) : [];
-  const gateRows = jView === 'durasi' ? rows.filter((r) => !r.group && isGate(r)) : [];
+  const chainRows = jView === 'durasi' ? rows.filter((r) => stage.has(r)) : [];
+  const gateRows = jView === 'durasi' ? rows.filter((r) => isGate(r)) : [];
   // judul dari tag yang ada di rangkaian (urutan TAGS): mis. "Kajian & Talkshow"
   const chainTags = Object.keys(TAGS).filter((k) => chainRows.some((r) => r.tag === k)).map((k) => TAGS[k]);
   const chainTitle = chainTags.length ? chainTags.join(', ').replace(/, ([^,]*)$/, ' & $1') : 'Acara Panggung';
@@ -411,7 +429,7 @@ const renderDay = (key, quiet) => {
     : '';
   let lastP = null;
   const sections = [];
-  (jView === 'durasi' ? rows.filter((r) => r.group) : rows.filter((r) => !isGate(r))).forEach((r) => {
+  (jView === 'durasi' ? rows.filter(par) : rows.filter((r) => !isGate(r))).forEach((r) => {
     const p = periodeOf(r.time);
     if (p !== lastP) sections.push({ p, rows: [] });
     sections[sections.length - 1].rows.push(r);
