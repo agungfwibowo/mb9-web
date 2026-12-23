@@ -78,7 +78,7 @@ let fromY = null;
 // layar (section tampil utuh). Kurang dari itu, atau sudah melewatinya, gulir bebas.
 // both: section juga punya tepi bawah seperti hero — dari dalam section, dorongan
 // ≥25% ke bawah meluncur ke bawahnya (section berikutnya rata atas layar).
-// exit: section yang lebih tinggi dari layar (Tentang, Layanan — termasuk jarak pin-nya, Denah) — hanya ekornya: antara
+// exit: section yang lebih tinggi dari layar (Tentang, Layanan — termasuk jarak pin-nya, Denah di desktop) — hanya ekornya: antara
 // "bawah section = bawah layar" (a) dan "bawah section = atas layar" (b),
 // dorongan ≥25% layar ke suatu arah meluncur ke tepi itu, kurang → kembali.
 // enter: section lebih tinggi dari layar (Penyelenggara) — hanya sisi atasnya,
@@ -87,15 +87,17 @@ let fromY = null;
 // ekor Penyelenggara → footer.
 const isMobile = matchMedia('(max-width: 860px)');
 const tabletTouch = () => !finePointer && !isMobile.matches;
-// push: ambang dorongan khusus di HP (bagian layar). Ekor Denah → Brand
-// butuh ≥50% — dengan 25% dorongan jari biasa sudah memicu luncuran panjang
-// ke Brand, terasa kasar/memaksa.
-const snapEls = [['#tentang', false, true], ['#layanan', false, true], ['#asatidz', true], ['#denah', false, true, false, false, 0.5], ['#sponsor', false, false, true], ['#sponsor', false, true, false, true]]
-  .map(([s, both, exit, enter, mobile, push]) => ({ el: $(s), both, exit, enter, mobile, push })).filter((x) => x.el && !isOff(x.el)); // tersembunyi (D.sembunyi) → tak ikut snap
+// push: ambang dorongan khusus di HP (bagian layar).
+// desk: aturan hanya berlaku di desktop (>860px). Ekor Denah di HP sengaja
+// TIDAK dilabuhkan: zonanya = kepala section Brand, sehingga tiap guliran jari
+// yang berhenti di sana ditarik ke Brand / balik ke Denah (loncat-loncat).
+const snapEls = [['#tentang', false, true], ['#layanan', false, true], ['#asatidz', true], ['#denah', false, true, false, false, 0, true], ['#sponsor', false, false, true], ['#sponsor', false, true, false, true]]
+  .map(([s, both, exit, enter, mobile, push, desk]) => ({ el: $(s), both, exit, enter, mobile, push, desk })).filter((x) => x.el && !isOff(x.el)); // tersembunyi (D.sembunyi) → tak ikut snap
 const sectionTo = (y) => {
   const vh = innerHeight;
-  for (const { el, both, exit, enter, mobile, push } of snapEls) {
+  for (const { el, both, exit, enter, mobile, push, desk } of snapEls) {
     if (mobile && !isMobile.matches) continue;
+    if (desk && isMobile.matches) continue;
     // tablet sentuh (iPad dkk., >860px): section tinggi tidak dilabuhkan —
     // dorongan jari biasa sudah melewati ambang 25% layar, terasa memaksa
     if ((exit || enter) && tabletTouch()) continue;
