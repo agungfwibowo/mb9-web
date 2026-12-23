@@ -289,12 +289,13 @@ const renderDay = (key, quiet) => {
           <div><h3>${iconOf(r)}<span>${esc(r.title)}</span></h3>${noteHtml(r) ? `<p>${noteHtml(r)}</p>` : ''}</div>
           ${r.tag ? `<span class="tag">${esc(TAGS[r.tag] || r.tag)}</span>` : '<span></span>'}
         </div>`;
-  // kolom diurut kiri→kanan menurut jam selesai (lalu jam mulai) — yang
-  // paling cepat kelar di kiri, yang paling lama di kanan.
-  const byEnd = (a, b) => {
+  // kolom diurut kiri→kanan menurut jam mulai (lalu jam selesai) — acara yang
+  // mulai pagi (mis. Khitanan 08.00 - 17.00) tetap di depan walau selesainya sore.
+  // Grup dengan jam mulai sama otomatis jadi urut jam selesai.
+  const byTime = (a, b) => {
     const [as, ae] = a.time.split(' - ').map(toMin);
     const [bs, be] = b.time.split(' - ').map(toMin);
-    return ae - be || as - bs;
+    return as - bs || ae - be;
   };
   // Tampilan "Durasi": jam mulai bersama ditulis sekali di kepala grup, tiap
   // kartu cukup jam selesainya + bar sepanjang durasinya relatif ke rentang grup.
@@ -312,7 +313,7 @@ const renderDay = (key, quiet) => {
     };
   };
   const durHtml = (g, gaps) => {
-    const rs = [...g.rows].sort(byEnd);
+    const rs = [...g.rows].sort(byTime);
     const rg = rs.map((r) => r.time.split(' - ').map(toMin));
     const gs = Math.min(...rg.map((x) => x[0])), ge = Math.max(...rg.map((x) => x[1]));
     const same = rg.every((x) => x[0] === gs);
@@ -328,10 +329,13 @@ const renderDay = (key, quiet) => {
     // rangkaian panggung: sela kosong antar-kartu → kartu jeda (garis putus-putus)
     if (gaps) {
       const sp = (c) => c.items.map((r) => r.time.split(' - ').map(toMin));
-      cards = cards.flatMap((c, i) => {
-        if (!i) return [c];
-        const pe = Math.max(...sp(cards[i - 1]).map((x) => x[1])), ns = Math.min(...sp(c).map((x) => x[0]));
-        return ns > pe ? [{ gap: [pe, ns], label: `${fmtMin(pe)} - ${fmtMin(ns)}` }, c] : [c];
+      // sela dihitung dari jam selesai terlama sejauh ini (acara bisa tumpang tindih)
+      let pe = -1;
+      cards = cards.flatMap((c) => {
+        const ns = Math.min(...sp(c).map((x) => x[0]));
+        const out = pe >= 0 && ns > pe ? [{ gap: [pe, ns], label: `${fmtMin(pe)} - ${fmtMin(ns)}` }, c] : [c];
+        pe = Math.max(pe, ...sp(c).map((x) => x[1]));
+        return out;
       });
     }
     const gapCard = (c) => {
@@ -346,7 +350,7 @@ const renderDay = (key, quiet) => {
           </div>
         </div>`;
     };
-    // Kartu berjajar 1 baris (geser horizontal, urut jam selesai). Di atas
+    // Kartu berjajar 1 baris (geser horizontal, urut jam mulai). Di atas
     // tiap kartu ada garis waktu bersambung dengan titik di jam selesainya.
     return `<div class="jdur"><div class="jdur__head"><span>${head}</span><span class="jdur__nav" hidden><button type="button" data-dir="-1" aria-label="Geser ke kiri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-dir="1" aria-label="Geser ke kanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></span></div><div class="jrail${cards.length > 2 ? ' jrail--many' : ''}${same ? '' : ' jrail--range'}"><div class="jrail__track">${cards.map((c) => (c.gap ? gapCard(c) : `
         <div class="jcard${c.items.every((r) => r.akhwat) ? ' is-pink' : ''}">
