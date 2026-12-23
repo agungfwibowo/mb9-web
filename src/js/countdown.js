@@ -90,4 +90,23 @@ const tick = () => {
   });
   return true;
 };
-if (tick()) { const iv = setInterval(() => { if (!tick()) clearInterval(iv); }, 1000); }
+// Hemat CPU: tiap detik hanya selama countdown terlihat (dan tab aktif); di
+// luar layar cukup tiap menit — label & penanda menu tetap ikut berganti.
+let iv = 0, seen = true, over = false;
+const run = () => {
+  clearInterval(iv);
+  if (over) return;
+  iv = setInterval(() => { if (!tick()) { over = true; clearInterval(iv); } }, seen && !document.hidden ? 1000 : 60000);
+};
+if (tick()) {
+  run();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => {
+      if (en.isIntersecting === seen) return;
+      seen = en.isIntersecting;
+      if (seen && !over && !tick()) over = true;
+      run();
+    }).observe(cd);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !over && !tick()) over = true; run(); });
+} else over = true;

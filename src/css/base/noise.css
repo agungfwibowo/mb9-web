@@ -3,7 +3,9 @@
   /* z-index di atas preloader (10000) agar grain ikut terlihat di layar loader */
   position: fixed; inset: -60px; z-index: 10010; pointer-events: none; --noise-o: .18; --burst: 11000ms; --intro: 3600ms; opacity: var(--noise-o); mix-blend-mode:difference; will-change: transform;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 1.2s steps(6) infinite;
+  /* Hemat GPU: grain hanya bergerak ~6 detik (5 siklus) lalu diam — lapisan
+     fixed + blend selayar penuh yang beranimasi terus membuat HP panas & berat. */
+  animation: grain 1.2s steps(6) 5;
 }
 /* Pembuka: layar benar-benar bersih sampai loader selesai (root dapat
    .is-loaded dari main.js), ditahan 3 detik lagi, baru grain "menangkap
@@ -12,7 +14,7 @@
 .noise.is-intro { opacity: 0; }
 .is-loaded .noise.is-intro {
   opacity: var(--noise-o);
-  animation: grain 1.2s steps(6) infinite, tv-in var(--intro) steps(1, end) 1;
+  animation: grain 1.2s steps(6) 5, tv-in var(--intro) steps(1, end) 1;
 }
 @keyframes tv-in {
   0%, 83% { opacity: 0; }        /* 3 detik bersih */
@@ -78,5 +80,13 @@
 .anim-off .ustadz.is-live .ustadz__body::before,
 .anim-off .ustadz > .jlive::before,
 .anim-off .day.is-piled.is-today,
-.anim-off .peta__pin i::after { animation-play-state: paused; }
+.anim-off .peta__pin i::after,
+.anim-off .ptrack,
+.anim-off .deco--star,
+.anim-off .tglitch > span,
+.anim-off .booth-group,
+.anim-off .jrow.is-live::after,
+.anim-off .jopen.is-break::before,
+.anim-off .jdur .jcard.is-live .jstop i,
+.anim-off .jdur .jcard.is-piled.is-live .jcard__edge i { animation-play-state: paused; }
 

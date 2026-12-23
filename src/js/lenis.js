@@ -10,8 +10,26 @@ if (window.Lenis && !reduced) {
   setLenis(new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) }));
   lenis.on('scroll', (e) => { onScroll(e.scroll); if (hasGsap) ScrollTrigger.update(); });
   if (hasGsap) {
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    // Hemat CPU: lenis.raf hanya terpasang di ticker selama ada gulir/input;
+    // ±1,5 detik setelah diam dilepas lagi. scrollTo (anchor, tab jadwal, dll.)
+    // ikut membangunkan agar animasi gulir program tetap jalan.
+    const step = (t) => lenis.raf(t * 1000);
+    let awake = false, idleT = 0;
+    const sleep = () => {
+      if (lenis.isScrolling) { idleT = setTimeout(sleep, 500); return; }
+      awake = false;
+      gsap.ticker.remove(step);
+    };
+    const wake = () => {
+      if (!awake) { awake = true; gsap.ticker.add(step); }
+      clearTimeout(idleT);
+      idleT = setTimeout(sleep, 1500);
+    };
+    const scrollTo = lenis.scrollTo.bind(lenis);
+    lenis.scrollTo = (...a) => { wake(); return scrollTo(...a); };
+    ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown', 'scroll'].forEach((ev) => addEventListener(ev, wake, { passive: true, capture: true }));
     gsap.ticker.lagSmoothing(0);
+    wake();
   } else {
     const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
     requestAnimationFrame(raf);
