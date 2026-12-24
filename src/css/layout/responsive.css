@@ -80,6 +80,12 @@
   /* layar sentuh: label hanya ikut status aktif, bukan sisa fokus setelah tap */
   @media (hover: none) { .chip:focus-visible .chip__label { opacity: 0; } .chip[aria-pressed="true"] .chip__label { opacity: 1; } }
   .legend:hover .chip[aria-pressed="true"]:not(:hover) .chip__label { opacity: 0; }
+  /* Denah interaktif disembunyikan (D.sembunyi 'interaktif'): bar angka tetap,
+     ketuk angka → nama kategori muncul (tanpa efek filter, petanya tersembunyi) */
+  .off-interaktif .denah__side.is-img .legend { pointer-events: auto; }
+  .off-interaktif .denah__side.is-img .chip { cursor: pointer; }
+  .off-interaktif .denah__side.is-img .chip[aria-pressed="true"] .chip__label { opacity: 1 !important; transform: translate(-50%, 0); }
+  .off-interaktif .denah__side.is-img .chip[aria-pressed="true"] { border-color: var(--white); box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--white); }
 }
 @media (max-width: 860px) {
   body { font-size: 16px; }

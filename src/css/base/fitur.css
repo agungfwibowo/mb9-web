@@ -2,4 +2,5 @@
    dari D.sembunyi (data-prod.js). Preloader menutupi halaman sampai JS jalan. */
 .off-jadwal [data-fitur~="jadwal"],
 .off-asatidz [data-fitur~="asatidz"],
-.off-brand [data-fitur~="brand"] { display: none !important; }
+.off-brand [data-fitur~="brand"],
+.off-interaktif [data-fitur~="interaktif"] { display: none !important; }

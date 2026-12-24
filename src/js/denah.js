@@ -1,4 +1,4 @@
-import { $, $$, D, esc, hasGsap, lenis, logoTone, reduced, root, stripIndex, ver } from './core.js';
+import { $, $$, D, esc, hasGsap, lenis, logoTone, off, reduced, root, stripIndex, ver } from './core.js';
 import { lockNav } from './navbar.js';
 import { MB9_LOGO, shareMenu } from './bagikan.js';
 import { JICONS, dayLabel, fmtMin, iconKey, openDayAt, tendaNos, toMin, wibNow } from './jadwal.js';
@@ -239,7 +239,7 @@ const tipAtBooth = (g) => {
 /* Tooltip perkenalan denah — tampil sekali, disimpan sampai acara berakhir */
 (() => {
   const coach = $('#denahCoach');
-  if (!coach) return;
+  if (!coach || off.has('interaktif')) return;
   const KEY = 'mb9:denahCoach';
   const lastDay = D.days[D.days.length - 1];
   const eventEnd = new Date(`${lastDay.iso}T${(D.hours && D.hours.close) || '21:00'}:00+07:00`).getTime();
@@ -493,6 +493,7 @@ const firstBoothOf = (name) => $$('.booth', svg)
   .sort((x, y) => x.dataset.n - y.dataset.n)[0];
 // ?tenda=38 (nomor) atau ?tenant=rasa-coffee (slug / nama)
 export const findBooth = (q) => {
+  if (off.has('interaktif')) return null; // tautan ?tenant=/?tenda= cukup ke #denah
   if (/^\d{1,3}$/.test(q)) return $(`.booth[data-n="${Number(q)}"]`, svg);
   const s = slug(q);
   const name = [...tenantNames].find((n) => slug(n) === s);
@@ -565,3 +566,13 @@ document.addEventListener('click', (e) => {
   e.stopImmediatePropagation();
   focusBooth(first);
 });
+
+// D.sembunyi 'interaktif': denah interaktif disembunyikan sementara — langsung
+// Gambar Asli, tombol Interaktif/Gambar Asli disembunyikan (data-fitur di HTML);
+// legend tetap tampil sebagai keterangan warna (gaya mode Gambar, tak bisa diklik).
+// Di akhir file: handler tombol memakai denahShare yang dideklarasikan di atas.
+if (off.has('interaktif')) {
+  $('.seg button[data-view="img"]').click();
+  // HP: chip tetap bisa diketuk untuk menampilkan nama kategori (lihat responsive.css)
+  $$('.chip', legend).forEach((c) => { c.disabled = false; });
+}

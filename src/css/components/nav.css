@@ -6,6 +6,14 @@
   border: 2px solid var(--ink); transform: translateX(-50%); transition: transform .5s var(--ease), background .3s;
 }
 .nav.is-hidden { transform: translate(-50%, -140%); }
+/* HP/tablet: navbar selebar layar & menempel di tepi atas (tanpa jarak/border samping) */
+@media (max-width: 860px) {
+  .nav {
+    top: 0; width: 100%; max-width: none; border-width: 0 0 2px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) 10px calc(var(--gutter) + env(safe-area-inset-left, 0px));
+  }
+  .nav__hint { right: 0; }
+}
 .nav__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .nav__brand img { width: 36px; height: auto; transition: transform .6s var(--ease); }
 .nav__brand:hover img { transform: rotate(-8deg) scale(1.08); }

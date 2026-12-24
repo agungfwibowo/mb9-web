@@ -9,9 +9,11 @@ window.MB9 = {
      'brand'   → nama/logo tenant di denah (denah, layout & nomor tenda tetap;
                  tenda Rasyaad TV tetap). Daftar Brand Peserta tetap tampil,
                  tapi logonya tidak menjadi tautan ke tenda di denah.
+     'interaktif' → denah interaktif (peta SVG + tombol Interaktif/Gambar Asli):
+                 langsung tampil Gambar Asli, legend kategori tetap sebagai keterangan.
      Berlaku juga di /ringkas/ dan di data-dev.js (contoh). Hapus nama dari
      daftar ini untuk menampilkannya kembali. */
-  sembunyi: ['asatidz', 'brand'],
+  sembunyi: ['asatidz', 'brand', 'interaktif'],
 
   // Jam buka harian (WIB). Countdown otomatis: mulai = hari pertama jam open, selesai = hari terakhir jam close
   hours: { open: '08:00', close: '21:00' },
