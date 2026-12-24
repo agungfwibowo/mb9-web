@@ -387,6 +387,7 @@ svg.addEventListener('pointerleave', (e) => {
 (() => {
   const link = $('#denahImgLink'), dlg = $('#zoomDlg');
   if (!link || !dlg || !dlg.showModal) return;
+  const cur = $('.cursor'), curHome = cur && cur.parentNode;
   const st = $('#zoomStage'), img = $('#zoomImg'), pct = $('#zoomPct');
   let k = 1, fit = 1, x = 0, y = 0;
   const MAX = 4;
@@ -412,6 +413,9 @@ svg.addEventListener('pointerleave', (e) => {
   const open = () => {
     if (!img.src) img.src = link.querySelector('img').currentSrc || link.href;
     dlg.showModal();
+    // Dialog modal ada di "top layer" (di atas z-index apa pun) → kursor kustom
+    // dipindah ke dalam dialog selama terbuka agar tetap terlihat.
+    if (cur) dlg.append(cur);
     root.classList.add('zoom-open');
     if (lenis) lenis.stop();
     img.complete && img.naturalWidth ? reset() : img.addEventListener('load', reset, { once: true });
@@ -420,7 +424,10 @@ svg.addEventListener('pointerleave', (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault(); open();
   });
-  dlg.addEventListener('close', () => { root.classList.remove('zoom-open'); if (lenis) lenis.start(); });
+  dlg.addEventListener('close', () => {
+    if (cur) curHome.append(cur);
+    root.classList.remove('zoom-open'); if (lenis) lenis.start();
+  });
   addEventListener('resize', () => { if (dlg.open) reset(); });
   const center = () => [st.clientWidth / 2, st.clientHeight / 2];
   $$('[data-zoom]', dlg).forEach((b) => b.addEventListener('click', () => {
