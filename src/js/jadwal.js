@@ -236,7 +236,8 @@ const markLive = () => {
   const put = (el, html) => {
     const card = el.classList.contains('jcard__item') ? el.closest('.jcard') : null;
     if (card) { if (!card.querySelector('.jlive, .jnext, .jopen')) card.insertAdjacentHTML('beforeend', html); }
-    else el.querySelector(':scope > time').insertAdjacentHTML('beforeend', html);
+    // Open Gate: status di kolom kanan (ganti label "Sepanjang hari") agar barisnya tetap satu baris
+    else (el.querySelector(':scope > .jgate-r') || el.querySelector(':scope > time')).insertAdjacentHTML(el.hasAttribute('data-gate') ? 'afterbegin' : 'beforeend', html);
   };
   // panggung
   const seq = units.filter(isSeq);
@@ -340,7 +341,7 @@ const renderDay = (key, quiet) => {
         <div class="jrow${pinkCls(r)}${jView === 'tabel' && par(r) ? ' is-grp' : ''}" data-t="${esc(r.time)}"${par(r) || isGate(r) ? '' : ' data-seq'}${isGate(r) ? ' data-gate' : ''}${ustAttr(r)}>
           <time>${esc(r.time)}</time>
           <div><h3>${iconOf(r)}<span>${esc(r.title)}</span></h3>${noteHtml(r) ? `<p>${noteHtml(r)}</p>` : ''}</div>
-          ${r.tag ? `<span class="tag">${esc(TAGS[r.tag] || r.tag)}</span>` : '<span></span>'}
+          ${isGate(r) ? '<span class="jgate-r"><span class="jgate mono">Sepanjang hari</span></span>' : r.tag ? `<span class="tag">${esc(TAGS[r.tag] || r.tag)}</span>` : '<span></span>'}
         </div>`;
   // kolom diurut kiri→kanan menurut jam mulai (lalu jam selesai) — acara yang
   // mulai pagi (mis. Khitanan 08.00 - 17.00) tetap di depan walau selesainya sore.
@@ -420,7 +421,7 @@ const renderDay = (key, quiet) => {
   // kartu horizontal di atas (judul dari tag-nya, mis. "Kajian & Talkshow") — lepas dari Pagi/Siang/Sore/
   // Malam agar tetap terasa bersambung; layanan/stan (punya group) tetap per
   // periode di bawahnya.
-  // Open Gate (sepanjang hari) tidak ikut slider: jadi baris sendiri di bawahnya.
+  // Open Gate (sepanjang hari) tidak ikut slider: jadi baris sendiri di atas bar judulnya.
   const chainRows = jView === 'durasi' ? rows.filter((r) => stage.has(r)) : [];
   const gateRows = jView === 'durasi' ? rows.filter((r) => isGate(r)) : [];
   // judul dari tag yang ada di rangkaian (urutan TAGS): mis. "Kajian & Talkshow"
@@ -455,12 +456,10 @@ const renderDay = (key, quiet) => {
       return gap + rowHtml(r);
     }).join('');
   };
-  // Daftar (list): Open Gate tepat di bawah bar abu-abu, sebelum acara pertama;
-  // Kartu (slider): baris di bawah slider.
+  // Daftar (list) & Kartu (slider): Open Gate paling atas blok, di atas bar abu-abu.
   const gateHtml = gateRows.map(rowHtml).join('');
-  const gateTop = secMode('panggung') === 'list' || chainRows.length < 2;
   const chain = chainRows.length
-    ? `${secHead('panggung', esc(chainTitle))}${gateTop ? gateHtml : ''}${secMode('panggung') === 'list' || chainRows.length < 2 ? `<div class="jchain"><button type="button" class="jchain__fold mono" aria-expanded="false" hidden></button>${asList(chainRows, true)}</div>` : durHtml({ rows: chainRows }, true)}`
+    ? `${gateHtml}${secHead('panggung', esc(chainTitle))}${secMode('panggung') === 'list' || chainRows.length < 2 ? `<div class="jchain"><button type="button" class="jchain__fold mono" aria-expanded="false" hidden></button>${asList(chainRows, true)}</div>` : durHtml({ rows: chainRows }, true)}`
     : '';
   let lastP = null;
   const sections = [];
@@ -520,7 +519,7 @@ const renderDay = (key, quiet) => {
   // layanan/stan per periode di bawah dengan judul blok "Layanan Gratis & Kegiatan". Blok baru (mis. tenant) tinggal ditambah sebagai .jblock.
   const grpTitle = 'Layanan Gratis & Kegiatan';
   const content = jView === 'durasi'
-    ? [(chain || gateRows.length) && `<div class="jblock">${chain}${chainRows.length && gateTop ? '' : gateHtml}</div>`, body && `<div class="jblock"><div class="jblock__title">${esc(grpTitle)}</div>${body}</div>`].filter(Boolean).join('')
+    ? [(chain || gateRows.length) && `<div class="jblock">${chain}${chainRows.length ? '' : gateHtml}</div>`, body && `<div class="jblock"><div class="jblock__title">${esc(grpTitle)}</div>${body}</div>`].filter(Boolean).join('')
     : rows.filter(isGate).map(rowHtml).join('') + chain + body; // Tabel: Open Gate di paling atas, di luar Pagi/Siang/…
   panel.classList.toggle('has-blocks', rows.length > 0 && content.includes('class="jblock"'));
   panel.innerHTML = banner + (rows.length

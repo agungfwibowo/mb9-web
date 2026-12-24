@@ -240,8 +240,22 @@
 .jrow:not(.is-seq):not(.is-thru) { padding-left: 24px; }
 /* Open Gate di atas/antara rangkaian panggung: sejajar dengan baris bertitik di bawahnya (tanpa titik) */
 .jrow[data-gate]:not(.is-seq):not(.is-thru) { padding-left: 40px; }
-/* Open Gate di bawah slider Kartu: tak ada baris bertitik di dekatnya → sejajar dengan baris layanan */
-.jdur + .jrow[data-gate]:not(.is-seq):not(.is-thru) { padding-left: 24px; }
+/* Open Gate paling atas blok (Durasi), di atas bar judul → sejajar dengan teks bar & baris layanan */
+.jblock > .jrow[data-gate]:not(.is-seq):not(.is-thru) { padding-left: 24px; }
+/* Open Gate: strip lime (beda dari baris acara) — sepanjang hari, bukan acara */
+.jrow[data-gate] { padding-top: 6px; padding-bottom: 6px; background: var(--lime); }
+.jrow[data-gate]:hover { background: var(--lime); }
+.jrow[data-gate] time { color: var(--ink); }
+.jrow[data-gate] h3 { align-items: center; font: 700 13px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+.jrow[data-gate] .jico { margin-top: 0; stroke: var(--ink); }
+.jgate-r { justify-self: end; display: flex; }
+/* hari acara: label status (Buka 08.00 / Buka / Tutup) menggantikan "Sepanjang hari" */
+.jgate-r > .jopen ~ .jgate { display: none; }
+.jgate { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; background: var(--ink); color: var(--lime); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.jgate::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
+.jrow[data-gate].is-done { background: var(--grey-2); }
+.jrow[data-gate].is-done .jgate { background: var(--ink-3); color: var(--white); }
+.jrow[data-gate].is-done .jgate::before { background: var(--white); }
 .jrow.is-seq::before, .jrow.is-thru::before { content: ""; position: absolute; left: 19px; top: 0; bottom: 0; width: 2px; background: var(--grey); }
 .jrow.is-thru::before { background: repeating-linear-gradient(to bottom, var(--grey) 0 5px, transparent 5px 10px); }
 .jrow.is-seq-first::before { top: var(--dot-y); }

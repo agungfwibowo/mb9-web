@@ -87,41 +87,42 @@ const drawPoster = async (url) => {
   const hrs = D.hours ? `${D.hours.open.replace(':', '.')} – ${D.hours.close.replace(':', '.')} WIB` : '';
   const venue = ((D.event && D.event.venue) || '').toUpperCase();
 
-  // latar
-  c.fillStyle = '#f1f1ee'; c.fillRect(0, 0, A4.w, A4.h);
-  // grid garis tipis biru diagonal (seperti latar hero)
-  c.save(); c.strokeStyle = 'rgba(33, 80, 245, .16)'; c.lineWidth = 3;
-  // landai (belah ketupat melebar) seperti latar hero
-  for (let i = -A4.w; i < A4.h + A4.w; i += 260) {
-    c.beginPath(); c.moveTo(0, i); c.lineTo(A4.w, i + A4.w * .58); c.stroke();
-    c.beginPath(); c.moveTo(0, i); c.lineTo(A4.w, i - A4.w * .58); c.stroke();
-  }
-  c.restore();
+  // grid garis tipis diagonal (seperti latar hero) — landai (belah ketupat melebar)
+  const grid = (col) => {
+    c.save(); c.strokeStyle = col; c.lineWidth = 3;
+    for (let i = -A4.w; i < A4.h + A4.w; i += 260) {
+      c.beginPath(); c.moveTo(0, i); c.lineTo(A4.w, i + A4.w * .58); c.stroke();
+      c.beginPath(); c.moveTo(0, i); c.lineTo(A4.w, i - A4.w * .58); c.stroke();
+    }
+    c.restore();
+  };
+  // latar gelap polos (bagian bawah)
+  c.fillStyle = INK; c.fillRect(0, 0, A4.w, A4.h);
 
-  // HEADER gelap
+  // HEADER terang (sudut kanan-bawah terpotong) + grid biru
   const HH = 1340;
-  c.fillStyle = INK; c.beginPath(); c.moveTo(0, 0); c.lineTo(A4.w, 0); c.lineTo(A4.w, HH - 120); c.lineTo(A4.w - 120, HH); c.lineTo(0, HH); c.closePath(); c.fill();
+  c.save(); c.beginPath(); c.moveTo(0, 0); c.lineTo(A4.w, 0); c.lineTo(A4.w, HH - 120); c.lineTo(A4.w - 120, HH); c.lineTo(0, HH); c.closePath();
+  c.fillStyle = '#f1f1ee'; c.fill(); c.clip(); grid('rgba(33, 80, 245, .16)'); c.restore();
   // kicker
   c.font = mono(46); c.textBaseline = 'middle';
   const k1 = 'MUSLIM BERDEDIKASI 9', k2 = 'GENERASI BERDEDIKASI DI MASA DEPAN';
   const k1w = textW(k1, 6) + 60, k2w = textW(k2, 6) + 60;
-  c.fillStyle = LIME; c.fillRect(M, 170, k1w, 92);
-  c.fillStyle = INK; spaced(k1, M + 30, 216, 6);
-  c.strokeStyle = '#8a8a8a'; c.lineWidth = 4; c.strokeRect(M + k1w, 172, k2w, 88);
-  c.fillStyle = '#d6d6d6'; spaced(k2, M + k1w + 30, 216, 6);
-  // judul: blok seperti hero (putih / lime / putih)
-  const lines = [['FESTIVAL ISLAM', null, WHITE], ['& KELUARGA', LIME, INK], ['TERBESAR DI MEDAN', null, WHITE]];
+  c.fillStyle = INK; c.fillRect(M, 170, k1w, 92);
+  c.fillStyle = LIME; spaced(k1, M + 30, 216, 6);
+  c.strokeStyle = INK; c.lineWidth = 4; c.strokeRect(M + k1w, 172, k2w, 88);
+  c.fillStyle = '#4a4a4a'; spaced(k2, M + k1w + 30, 216, 6);
+  // judul: blok seperti hero (hitam / lime / hitam)
+  const lines = [['FESTIVAL ISLAM', INK, '#f1f1ee'], ['& KELUARGA', LIME, INK], ['TERBESAR DI MEDAN', INK, '#f1f1ee']];
   c.font = mono(150);
   let ty = 360;
   lines.forEach(([t, bg, fg]) => {
     const w = textW(t, 2) + 70;
-    if (bg) { c.fillStyle = bg; c.fillRect(M, ty, w, 222); }
-    else { c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 4; c.strokeRect(M, ty, w, 222); }
+    c.fillStyle = bg; c.fillRect(M, ty, w, 222);
     c.fillStyle = fg; spaced(t, M + 35, ty + 116, 2);
     ty += 244;
   });
   // deskripsi singkat
-  c.font = sans(54); c.fillStyle = '#cfcfcf'; c.textBaseline = 'alphabetic';
+  c.font = sans(54); c.fillStyle = '#4a4a4a'; c.textBaseline = 'alphabetic';
   c.fillText('Islamic Family Festival — kajian ilmiah, layanan sosial gratis,', M, 1150);
   c.fillText('lomba, bazar & foodcourt untuk seluruh keluarga.', M, 1226);
 
@@ -129,7 +130,7 @@ const drawPoster = async (url) => {
   const mark = await fetchImg('assets/img/logo/mb9-mark.webp');
   if (mark) {
     const mw = 560, mh = mark.height * (mw / mark.width);
-    c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 60; c.shadowOffsetY = 40;
+    c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 60; c.shadowOffsetY = 40;
     c.drawImage(mark, A4.w - mw - 90, 520, mw, mh); c.restore();
   }
   // kotak chat biru bertumpuk — bentuk persis SVG hero (viewBox 170×145),
@@ -143,14 +144,14 @@ const drawPoster = async (url) => {
 
   // TANGGAL
   let y = 1680;
-  c.font = mono(300); c.fillStyle = BLUE; c.textBaseline = 'alphabetic';
+  c.font = mono(300); c.fillStyle = LIME; c.textBaseline = 'alphabetic';
   const dEnd = spaced(dRange, M - 10, y, 0);
-  c.font = mono(88); spaced(dMonth.split(' ')[0], dEnd + 40, y - 172, 4); spaced(dMonth.split(' ')[1] || '', dEnd + 40, y - 70, 4);
+  c.font = mono(88); c.fillStyle = WHITE; spaced(dMonth.split(' ')[0], dEnd + 40, y - 172, 4); spaced(dMonth.split(' ')[1] || '', dEnd + 40, y - 70, 4);
   y += 60;
-  c.fillStyle = INK; c.fillRect(M, y, 10, 285);
-  c.font = mono(62); [dDays, hrs, venue].forEach((t, i) => { spaced(t, M + 60, y + 68 + i * 95, 3); });
+  c.fillStyle = LIME; c.fillRect(M, y, 10, 285);
+  c.fillStyle = WHITE; c.font = mono(62); [dDays, hrs, venue].forEach((t, i) => { spaced(t, M + 60, y + 68 + i * 95, 3); });
 
-  // panah (seperti dekorasi hero): hitam ke kanan, lime ke kiri
+  // panah (seperti dekorasi hero): putih ke kiri (ke QR), lime ke kanan
   const arrow = (x, y, len, dir, col) => {
     c.save(); c.strokeStyle = col; c.lineWidth = 64; c.lineCap = 'butt'; c.lineJoin = 'miter';
     c.beginPath(); c.moveTo(x, y); c.lineTo(x + dir * len, y); c.stroke();
@@ -159,7 +160,7 @@ const drawPoster = async (url) => {
 
   // QR dalam kartu bernotch
   const qs = 860, qx = M, qy = 2110;
-  c.save(); c.fillStyle = INK; notch(qx + 28, qy + 28, qs + 120, qs + 120, 90); c.fill(); c.restore();
+  c.save(); c.fillStyle = LIME; notch(qx + 28, qy + 28, qs + 120, qs + 120, 90); c.fill(); c.restore();
   c.fillStyle = WHITE; notch(qx, qy, qs + 120, qs + 120, 90); c.fill();
   c.strokeStyle = INK; c.lineWidth = 10; notch(qx, qy, qs + 120, qs + 120, 90); c.stroke();
   const qc = document.createElement('canvas');
@@ -169,9 +170,9 @@ const drawPoster = async (url) => {
 
   // kolom kanan: ajakan & isi tautan
   const rx = qx + qs + 260;
-  arrow(rx + 520, qy + 110, 520, -1, INK);  // menunjuk ke QR
+  arrow(rx + 520, qy + 110, 520, -1, WHITE);  // menunjuk ke QR
   arrow(rx + 60, qy + 290, 460, 1, LIME);
-  c.font = mono(70); c.fillStyle = INK; c.textBaseline = 'alphabetic';
+  c.font = mono(70); c.fillStyle = WHITE; c.textBaseline = 'alphabetic';
   spaced('PINDAI', rx, qy + 430, 6); spaced('UNTUK', rx, qy + 520, 6); spaced('INFO:', rx, qy + 610, 6);
   const nT = (D.tenants || []).length;
   // fitur yang disembunyikan (D.sembunyi) tidak dijanjikan di poster
@@ -180,13 +181,12 @@ const drawPoster = async (url) => {
   items.forEach((t, i) => {
     const iy = qy + 690 + i * 82;
     c.fillStyle = LIME; c.fillRect(rx, iy - 38, 34, 34);
-    c.strokeStyle = INK; c.lineWidth = 4; c.strokeRect(rx, iy - 38, 34, 34);
-    c.fillStyle = INK; c.fillText(t, rx + 60, iy);
+    c.fillStyle = WHITE; c.fillText(t, rx + 60, iy);
   });
 
   // pita miring berisi kegiatan (seperti marquee situs)
   c.save(); c.translate(0, 3215); c.rotate(-.015);
-  c.fillStyle = INK; c.fillRect(-60, -58, A4.w + 120, 116);
+  c.fillStyle = LIME; c.fillRect(-60, -58, A4.w + 120, 116);
   c.textBaseline = 'middle';
   // isi pita: 3 kegiatan pertama dari marquee situs (satu sumber, tidak
   // mengarang sendiri) + "DAN MASIH BANYAK LAGI" — satu baris, di tengah;
@@ -201,19 +201,19 @@ const drawPoster = async (url) => {
   let px = (A4.w - total) / 2;
   tape.forEach((t, i) => {
     const last = i === tape.length - 1;
-    c.fillStyle = last ? WHITE : LIME;
+    c.fillStyle = last ? BLUE : INK;
     px = spaced(t, px, 2, 4) + 4;
-    if (!last) { c.fillStyle = WHITE; c.textAlign = 'center'; c.fillText('✦', px + gap / 2 - 4, 0); c.textAlign = 'left'; px += gap - 4; }
+    if (!last) { c.fillStyle = INK; c.textAlign = 'center'; c.fillText('✦', px + gap / 2 - 4, 0); c.textAlign = 'left'; px += gap - 4; }
   });
   c.restore();
 
   // kaki: tautan & hotline
-  c.textBaseline = 'alphabetic'; c.font = mono(50); c.fillStyle = INK;
+  c.textBaseline = 'alphabetic'; c.font = mono(50); c.fillStyle = WHITE;
   const host = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
   spaced(host.toUpperCase(), M, 3340, 3); // ± 14 mm dari tepi bawah (aman untuk printer)
   if (D.hotline) {
     const ht = `WA ${D.hotline.label}`;
-    c.fillStyle = BLUE; spaced(ht, A4.w - M - textW(ht, 3), 3340, 3);
+    c.fillStyle = LIME; spaced(ht, A4.w - M - textW(ht, 3), 3340, 3);
   }
 
   // NOISE: tile grain 256px, dilapis 'overlay'; area QR dikembalikan bersih
