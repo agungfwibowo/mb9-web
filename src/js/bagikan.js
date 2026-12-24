@@ -585,36 +585,6 @@ export const shareMenu = (btn, getData, { modal: alwaysModal = false } = {}) => 
   return { close };
 };
 
-// Jadwal: tautan dibangun bersih — tanpa ?tenant=/?tenda= sisa memilih tenda
-// di denah (kalau ikut, penerima malah dilempar ke denah, bukan ke jadwal).
-// Dipanggil saat tombol diklik — "tabs" & D.days sudah terisi oleh saat itu
-// meski definisinya ada di bawah sini (urutan deklarasi di file, bukan urutan jalan).
-const shareBtn = $('#shareBtn');
-if (shareBtn) {
-  shareMenu(shareBtn, () => {
-    const url = new URL(location.href);
-    url.pathname = stripIndex(url.pathname);
-    url.searchParams.delete('tenant');
-    url.searchParams.delete('tenda');
-    url.hash = 'jadwal';
-    const ev = (D.event && D.event.title) || 'Muslim Berdedikasi 9';
-    // Hari tertentu HANYA disebut kalau ?hari= sudah ada di URL — artinya
-    // memang dipilih (klik tab) atau dibuka lewat deep-link. Belum disentuh
-    // sama sekali (params kosong, masih tab bawaan) → judul generik "Jadwal
-    // N Hari" (N ikut D.days, sama istilahnya dengan poster A4) & tautan
-    // tetap bersih, tidak dipaksa menyertakan hari.
-    const hariParam = new URLSearchParams(location.search).get('hari');
-    const idx = D.days.findIndex((d) => d.key === hariParam);
-    const day = D.days[idx];
-    // "Hari ke-N" ikut baris judul besar (di kartu QR) — tanda hubung cuma
-    // sebelum nama+tanggal hari, jadi tanpa koma nyambung ke "Hari ke-N" lagi.
-    const where = day ? ` Hari ke-${idx + 1} — ${day.full}` : '';
-    const title = day ? `Jadwal Acara${where}` : `Jadwal Acara Selama ${D.days.length} Hari`;
-    const file = day ? `mb9-jadwal-hari-ke-${idx + 1}` : 'mb9-jadwal';
-    return { url: url.href, title: `${title} · ${ev}`, logo: MB9_LOGO, file };
-  });
-}
-
 // Bagikan acara (hero & footer): tautan root yang bersih — tanpa ?hari, ?tenant, #.
 // Petunjuk "BAGIKAN" di kotak biru logo hero: disembunyikan selamanya
 // setelah pengunjung pernah mengklik logo (hero atau footer).

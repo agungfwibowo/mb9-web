@@ -9,7 +9,6 @@
 import './core.js';
 import './navbar.js';
 import './konten.js';
-import './kalender.js';
 import './bagikan.js';
 import './a2hs.js';
 import './koneksi.js';

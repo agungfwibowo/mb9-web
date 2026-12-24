@@ -2,54 +2,12 @@
 .jadwal { background: #f5f5f3; background-image: linear-gradient(#dedddb 1px, transparent 1px), linear-gradient(90deg, #dedddb 1px, transparent 1px); background-size: 64px 64px; background-position: calc(50% + 32px) -1px; /* simetris: satu garis tepat di tengah */ }
 .jadwal::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, #f5f5f3 80%); pointer-events: none; }
 .jadwal .container { position: relative; }
-/* Simpan ke kalender — di mobile jadi dropdown <details>, di desktop dipaksa
-   terbuka lewat JS (atribut open) dan summary-nya disembunyikan */
 /* satu baris: aksi di kiri, panah hari di kanan */
 .jadwal__bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin: -10px 0 26px; }
 .jadwal__actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
 .jadwal__bar .days-nav { margin: 0 0 0 auto; }
-.cal { margin: 0; position: relative; }
-.cal > summary { display: inline-flex; list-style: none; }
-.cal > summary::-webkit-details-marker { display: none; }
-/* Caret WAJIB elemen sendiri, bukan ::after. <summary> ini juga .btn, dan
-   .btn::after sudah dipakai menggambar garis diagonal sudut potong dengan
-   position:absolute; inset:-3px. Kalau caret-nya dititipkan ke ::after yang
-   sama, ia ikut terlempar ke pojok kiri-atas di luar tombol (terlihat sebagai
-   segitiga kecil nyasar) DAN garis diagonal sudut potongnya hilang. */
-.cal__caret { font-style: normal; font-size: 11px; line-height: 1; margin-left: -4px; }
-/* mengambang di atas konten, bukan mendorongnya turun */
-.cal__opts {
-  position: absolute; top: calc(100% + 8px); left: 0; z-index: 20;
-  display: flex; flex-direction: column; gap: 8px; min-width: max(100%, 292px);
-  padding: 10px; background: var(--white); border: var(--bw) solid var(--ink); clip-path: var(--notch);
-}
-.cal__opts .btn { justify-content: flex-start; }
-/* Mobile: pemicu kalender & tombol bagikan diciutkan jadi kotak ikon 46px —
-   seukuran tombol panah, jadi ketiganya sejajar dalam satu baris.
-   Isi dropdown-nya tetap berteks; yang disembunyikan hanya label pemicunya. */
 @media (max-width: 860px) {
-  /* dropdown diposisikan terhadap bar (lebar penuh), bukan tombolnya — sejak
-     ada toggle Tabel/Durasi tombol kalender bergeser ke kanan dan dropdown
-     292px-nya meluber keluar layar */
   .jadwal__bar { position: relative; margin-bottom: 16px; } /* badge tab (top:-11px) masih punya ruang ±5px */
-  .cal { position: static; }
-  .cal__opts { left: 0; right: 0; min-width: 0; max-width: 420px; }
-  .cal > summary > span, #shareBtn > span { display: none; }
-  .cal > summary { width: 46px; height: 46px; padding: 0; justify-content: center; gap: 0; position: relative; }
-  /* caret dikeluarkan dari alur flex: kalau ikut mengalir, yang dipusatkan
-     adalah PASANGAN ikon+caret sehingga ikonnya sendiri tergeser ke kiri.
-     Ditaruh di kanan-tengah: jauh dari dua sudut potong (kanan-atas &
-     kiri-bawah), jadi tidak bertabrakan dengan garis diagonalnya. */
-  .cal__caret { position: absolute; right: 3px; top: 50%; translate: 0 -50%; font-size: 12px; margin: 0; }
-  .cal > summary svg { width: 16px; height: 16px; }
-  #shareBtn { width: 46px; height: 46px; padding: 0; justify-content: center; gap: 0; }
-  /* potongan 12px pada kotak 46px memakan seperempat sisi; di ukuran ini
-     bentuknya jadi condong dan ikon terbaca melayang. Dikecilkan ke 9px,
-     --edge-s ikut agar garis diagonalnya tetap sepanjang potongannya. */
-  .cal > summary, #shareBtn {
-    --edge-s: 9px;
-    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
-  }
 }
 
 /* Navigasi panah — hanya tampil saat tab menumpuk (lihat .days.is-stacked) */
@@ -230,7 +188,7 @@
 /* fokus keyboard mengikuti warna ikon: putih di tombol gelap, hitam di tombol aktif */
 .jperiode__view button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .jperiode:first-child { border-top: 0; }
-.jrow { display: grid; grid-template-columns: 170px 1fr auto; gap: 20px; align-items: center; padding: 8px 24px; border-bottom: 1px solid var(--grey-2); transition: background .25s; }
+.jrow { display: grid; grid-template-columns: 170px 1fr auto; gap: 20px; align-items: center; padding: 8px 12px 8px 24px; border-bottom: 1px solid var(--grey-2); transition: background .25s; }
 .jrow:last-child { border-bottom: 0; }
 .jrow:hover { background: var(--lime-3); }
 /* Tabel: rangkaian acara berurutan (tanpa group) → titik + garis vertikal
@@ -250,7 +208,13 @@
 .jrow[data-gate] .jico { margin-top: 0; stroke: var(--ink); }
 .jgate-r { justify-self: end; display: flex; }
 /* hari acara: label status (Buka 08.00 / Buka / Tutup) menggantikan "Sepanjang hari" */
-.jgate-r > .jopen ~ .jgate { display: none; }
+.jrow[data-gate] .jgate-r > .jopen ~ .jgate { display: none; }
+/* label status di atas strip lime: selalu gelap (biru muda/lime kurang kontras), warna titik = status */
+.jrow[data-gate] .jgate-r > .jopen { background: var(--ink); color: var(--white); box-shadow: none; }
+.jrow[data-gate] .jgate-r > .jopen.is-open::before { background: var(--lime); }
+.jrow[data-gate] .jgate-r > .jopen.is-starting::before { background: #8aa6ff; }
+.jrow[data-gate] .jgate-r > .jopen.is-soon::before { background: #ffb020; }
+.jrow[data-gate] .jgate-r > .jopen.is-wait::before, .jrow[data-gate] .jgate-r > .jopen.is-closed::before { background: var(--grey); }
 .jgate { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; background: var(--ink); color: var(--lime); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .jgate::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
 .jrow[data-gate].is-done { background: var(--grey-2); }

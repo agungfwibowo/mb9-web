@@ -36,24 +36,24 @@
    dengan border lurus (--bw), kalau beda akan muncul step di sambungannya.
    --edge = warna garis, --edge-s = panjang potongan (ikut clip-path). */
 @property --edge { syntax: '<color>'; inherits: true; initial-value: transparent; }
-.btn, .lcard, .cal__opts, .a2hs, .stats, .mmenu__meta, .share-pop {
+.btn, .lcard, .a2hs, .stats, .mmenu__meta, .share-pop {
   --edge-s: 12px;
   --edge-w: var(--bw);
   /* sisi dalam sudut kanan-atas ada di arah 0% gradien, kiri-bawah di arah 100% */
   --edge-tr: linear-gradient(45deg, transparent calc(50% - var(--edge-w)), var(--edge) calc(50% - var(--edge-w)) 50%, transparent 50%);
   --edge-bl: linear-gradient(45deg, transparent 50%, var(--edge) 50% calc(50% + var(--edge-w)), transparent calc(50% + var(--edge-w)));
 }
-.btn::after, .lcard::after, .cal__opts::after, .a2hs::after, .stats::after, .mmenu__meta::after, .share-pop::after {
+.btn::after, .lcard::after, .a2hs::after, .stats::after, .mmenu__meta::after, .share-pop::after {
   content: ''; position: absolute; inset: calc(-1 * var(--bw)); pointer-events: none;
   background-image: var(--edge-tr), var(--edge-bl);
   background-repeat: no-repeat; background-size: var(--edge-s) var(--edge-s);
   background-position: right top, left bottom;
 }
 /* kartu & panel memakai var(--notch) yang potongannya 18px */
-.lcard, .cal__opts, .a2hs, .stats, .share-pop { --edge-s: 18px; --bw: 3px; }
+.lcard, .a2hs, .stats, .share-pop { --edge-s: 18px; --bw: 3px; }
 /* border baris ini 2px, lebih tipis dari kartu — garis diagonalnya ikut */
 .mmenu__meta { --edge-s: 18px; --bw: 2px; }
-.cal__opts, .a2hs, .stats, .mmenu__meta, .share-pop { --edge: var(--ink); }
+.a2hs, .stats, .mmenu__meta, .share-pop { --edge: var(--ink); }
 .lcard { --edge: #4a4a4a; }
 .lcard.is-active, .lcard--cta { --edge: var(--lime); }
 .lcard--cta.is-active { --edge: var(--white); }
