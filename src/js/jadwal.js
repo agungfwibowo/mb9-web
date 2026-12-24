@@ -852,6 +852,9 @@ let winStart = 0; // indeks kartu normal pertama — digeser seperlunya saja
 // true setelah tab digeser jari: jendela boleh tidak memuat tab aktif (hanya
 // melihat-lihat); dikembalikan false saat sebuah hari dipilih
 let freeWin = false;
+// Tampilan awal: hari yang sudah selesai langsung ditumpuk di kiri, jendela
+// dimulai dari hari berikutnya (hari ini / terdekat) — bukan hari aktif di ujung kanan.
+let winInit = false;
 const layoutDays = () => {
   const list = $$('.day', tabs);
   const n = list.length;
@@ -871,6 +874,7 @@ const layoutDays = () => {
   let m = n; // jumlah kartu yang tampil normal
   while (m > 1 && !fits(m)) m--;
   // geser jendela seperlunya saja agar kartu aktif tetap di dalamnya
+  if (!winInit && a >= 0) { winInit = true; winStart = Math.min(D.days.filter(isPast).length, a); }
   winStart = freeWin ? Math.min(Math.max(winStart, 0), n - m)
     : Math.min(Math.max(winStart, a - m + 1, 0), a, n - m);
   const start = winStart;

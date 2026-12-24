@@ -113,6 +113,8 @@
   .jrow time { grid-column: 1; grid-row: 1; }
   /* tag menempel di tepi kanan, teks tegak — sama seperti kartu Durasi */
   .jrow { padding-right: 34px; }
+  /* Open Gate (tanpa tag vertikal) → padding samping lebih kecil */
+  .jadwal .jrow[data-gate]:not(.is-seq):not(.is-thru) { padding-left: 14px; padding-right: 12px; }
   .jrow .tag { position: absolute; top: 0; right: 0; padding: 8px 3px; writing-mode: vertical-rl; line-height: 1; }
   .jrow > div { grid-column: 1 / -1; grid-row: 2; }
   .jrow.is-live time, .jrow:has(.jopen) time, .jrow:has(.jnext) time { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
@@ -204,9 +206,6 @@
   /* kartu lebih pendek → label tegak strip dirampingkan agar tidak terpotong */
   .day__edge { font-size: 9.5px; letter-spacing: .1em; gap: 3px; }
   .days .day .day__edge > .day__edge-d { font-size: 8.5px; letter-spacing: .04em; }
-  /* segitiga penanda tab terpilih di atas bilah, diperkecil */
-  .day[aria-selected="true"]::after { z-index: 2; width: 12px; height: 12px; }
-  .day__badge--today::before { width: 5px; height: 5px; margin-right: 4px; }
   .hero { padding-top: 104px; }
   .hero__visual { max-width: 210px; }
   /* tetap 3 kolom satu baris di HP — angka & keterangan dirapatkan */

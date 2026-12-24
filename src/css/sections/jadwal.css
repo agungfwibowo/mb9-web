@@ -128,7 +128,6 @@
 .day.is-piled[aria-selected="true"]:not(.is-today),
 .day.is-piled[aria-selected="true"]:not(.is-today):hover { background: var(--ink); }
 .day.is-piled[aria-selected="true"]:not(.is-today) .day__edge { color: var(--lime); text-decoration: none; }
-.day.is-piled[aria-selected="true"]::after { width: 10px; height: 10px; } /* segitiga sudut diperkecil di strip */
 .day {
   position: relative; padding: 18px 16px; text-align: left; background: var(--white); border: 2px solid var(--ink); cursor: pointer;
   display: grid; gap: 4px;
@@ -142,7 +141,6 @@
 /* nomor hari di badge hanya untuk bilah HP (lihat responsive.css) */
 .day .day__badge > .day__badge-n { display: none; font: inherit; color: inherit; }
 .day__badge--past { background: var(--grey-2); color: var(--ink-2); }
-.day__badge--today::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 1px; background: var(--lime); animation: blink 1s steps(2) infinite; }
 .day.is-past { background: var(--paper); }
 .day.is-past b, .day.is-past span { color: var(--grey); }
 .day.is-past b { text-decoration: line-through; text-decoration-thickness: 2px; }
@@ -150,7 +148,6 @@
 .day.is-past[aria-selected="true"] b, .day.is-past[aria-selected="true"] span { color: var(--grey-2); }
 .day[aria-selected="true"] span { color: var(--grey-2); }
 .day[aria-selected="true"] small { color: var(--lime); }
-.day[aria-selected="true"]::after { content: ''; position: absolute; right: 0; top: 0; width: 22px; height: 22px; background: var(--lime); clip-path: polygon(0 0, 100% 0, 100% 100%); }
 
 .jadwal__panel { background: var(--white); border: 2px solid var(--ink); min-height: 320px; position: relative; overflow: hidden; }
 /* heading "Pagi/Siang/Sore/Malam" — tampilan "Per Waktu" */
