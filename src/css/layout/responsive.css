@@ -206,6 +206,8 @@
   /* kartu lebih pendek → label tegak strip dirampingkan agar tidak terpotong */
   .day__edge { font-size: 9.5px; letter-spacing: .1em; gap: 3px; }
   .days .day .day__edge > .day__edge-d { font-size: 8.5px; letter-spacing: .04em; }
+  /* kotak kedip badge "HARI INI" tidak dipakai di HP (desktop tetap) */
+  .day__badge--today::before { display: none; }
   .hero { padding-top: 104px; }
   .hero__visual { max-width: 210px; }
   /* tetap 3 kolom satu baris di HP — angka & keterangan dirapatkan */
