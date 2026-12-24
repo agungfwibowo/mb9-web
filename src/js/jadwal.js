@@ -134,7 +134,7 @@ export const JICONS = {
 // Ikon dipilih dari kata kunci judul; r.icon di data-prod.js bisa menimpanya.
 const ICON_RULES = [
   [/bazar|foodcourt/, 'toko'], [/khitan/, 'grup'], [/lomba|musabaqah|grand final/, 'piala'],
-  [/donor/, 'tetes'], [/training|senam|olahraga/, 'dumbel'], [/periksa|kesehatan/, 'nadi'], [/bekam/, 'bekam'], [/cut|cukur/, 'gunting'],
+  [/donor/, 'tetes'], [/training|senam|olahraga/, 'dumbel'], [/periksa|meriksa|kesehatan/, 'nadi'], [/bekam/, 'bekam'], [/cut|cukur/, 'gunting'],
   [/konsultasi/, 'obrolan'], [/nikah/, 'cincin'], [/kids|anak-anak|bermain/, 'balon'], [/muslimah/, 'muslimah'], [/talkshow/, 'talkshow'], [/kajian/, 'mic'],
   [/macrame|workshop|kerajinan|jahit|rajut/, 'benang'], [/pembukaan|penutupan|peresmian/, 'pita'],
 ];
