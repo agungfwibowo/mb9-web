@@ -215,7 +215,7 @@ window.MB9 = {
     ['Mecca Luxury', 'mecca-luxury.webp'], ['Mie Ayam Abah Shafwah', 'mie-ayam-abah-shafwah.webp'], ['Miqot Medan', 'org/miqot.webp'], ['Muda Burger', 'muda-burger.webp'],
     ['Mumtaz Store', 'mumtaz-store.webp'], ['Nasi Lemak Malaysia Bangbro', 'nasi-lemak-malaysia-bangbro.webp'], ['Nasgor Basmati Rafka', 'nasgor-basmati-rafka.webp'], ['Nasgor Tiarbah', 'nasgor-tiarbah.webp'],
     ['Nasgor Wagyu Khalid', 'nasgor-wagyu-khalid.webp'], ['NIMERA', 'nimera.webp'], ['Omarabic', 'omarabic.webp'], ['Onbenk Smoothies', 'onbenk-smoothies.webp'],
-    ['Pempek Nabil', 'pempek-nabil.webp'], ['Piknik Halal Tour', 'piknik-halal-tour.webp'], ['Poltekkes dr. Rusdi'], ['Rafka Store', 'rafka-store.webp'], ['Ranuna'],
+    ['Pempek Nabil', 'pempek-nabil.webp'], ['Piknik Halal Tour', 'piknik-halal-tour.webp'], ['Poltekkes dr. Rusdi', 'poltekkes-dr-rusdi.webp'], ['Rafka Store', 'rafka-store.webp'], ['Ranuna', 'ranuna.webp'],
     ['Rasa Coffee', 'rasa-coffee.webp'], ['Rasyaad TV', 'rasyaad-tv.webp'], ['Rihlah Store', 'rihlah-store.webp'], ['Risol Mimi', 'risol-mimi.webp'], ['RS Sufina Aziz', 'org/rsu-sufina-aziz.webp'],
     ['Samase - Shahih Gallery', 'samase-shahih-gallery.webp'], ['Segerinajaa', 'segerinajaa.webp'], ['Shaffat Arabian Perfume', 'shaffat-parfum-arab-medan.webp'],
     ['Shawarma Al Masri', 'shawarma-al-masri.webp'], ['Shockelat', 'shockelat.webp'], ['Sirun Kebab', 'sirun-kebab.webp'], ['Sumotakomie Steak', 'sumotakomie-steak.webp'],
