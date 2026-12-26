@@ -38,14 +38,17 @@ for (let i = 0; i < 9; i++) {
 
 // Tenda → tenant dari D.placements. Nama yang tidak cocok dengan daftar
 // tenants (salah ketik saat diedit) diberi peringatan di console.
+// Satu tenda bisa diisi lebih dari satu brand → nilainya daftar nama;
+// data-tenant pada <g> cukup brand pertama (dipakai untuk URL ?tenant=).
 const tenantAt = {};
+const brandsAt = (n) => tenantAt[n] || [];
 const owners = [...D.tenants, ...(D.boothOwners || [])];
 const tenantNames = new Set(owners.map((t) => t[0]));
 // pemilik tanpa file logo (mis. layanan Donor Darah) → tooltip memakai ikon layanan
-const tenantLogo = Object.fromEntries(owners.filter(([, file]) => file).map(([name, file, tone]) => [name, { src: ver(`assets/img/tenant/${file}`), dark: tone === 'dark' }]));
+const tenantLogo = Object.fromEntries(owners.filter(([, file]) => file).map(([name, file, tone]) => [name, { src: ver(`assets/img/${file.includes('/') ? file : `tenant/${file}`}`), dark: tone === 'dark' }]));
 (D.placements || []).forEach(([name, from, to = from]) => {
   if (!tenantNames.has(name)) console.warn(`[denah] tenant "${name}" tidak ada di daftar tenants`);
-  for (let n = from; n <= to; n++) tenantAt[n] = name;
+  for (let n = from; n <= to; n++) (tenantAt[n] = tenantAt[n] || []).push(name);
 });
 
 const svg = $('#denahSvg');
@@ -66,7 +69,7 @@ svg.innerHTML = `
     <path d="M450 198h90v40l-45 28-45-28Z" fill="#c5fa01" stroke="#2b2b2b" stroke-width="2"/>
     <text class="label" x="495" y="228" text-anchor="middle">MASUK</text>
     <g id="boothLayer">${booths.map((b) => `
-      <g class="booth" data-n="${b.n}" data-cat="${b.cat}"${tenantAt[b.n] ? ` data-tenant="${esc(tenantAt[b.n])}"` : ''} tabindex="0" role="button" aria-label="Tenda ${pad(b.n)}, ${CATS[b.cat].label}${tenantAt[b.n] ? `, ${esc(tenantAt[b.n])}` : ''}">
+      <g class="booth" data-n="${b.n}" data-cat="${b.cat}"${tenantAt[b.n] ? ` data-tenant="${esc(tenantAt[b.n][0])}"` : ''} tabindex="0" role="button" aria-label="Tenda ${pad(b.n)}, ${CATS[b.cat].label}${tenantAt[b.n] ? `, ${esc(tenantAt[b.n].join(' & '))}` : ''}">
         <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${CATS[b.cat].fill}"/>
         <text x="${b.x + b.w / 2}" y="${b.y + b.h / 2 + 6}" text-anchor="middle" fill="${CATS[b.cat].text}">${pad(b.n)}</text>
       </g>`).join('')}
@@ -120,12 +123,12 @@ let shareText = 'Bagikan lokasi';
 let tipFor = null;
 // Tautan situs (D.links) — hanya bisa diklik saat tooltip menempel di tenda
 // terpilih (.is-live, juga tombol ✕); saat mengikuti kursor ia tetap tembus klik.
-const linkOf = (g) => {
-  const url = D.links && D.links[g.dataset.tenant];
+const linkOf = (g) => brandsAt(g.dataset.n).map((name) => {
+  const url = D.links && D.links[name];
   if (!url) return '';
   const host = new URL(url).hostname.replace(/^www\./, '');
   return `<a class="booth-tip__link" href="${esc(url)}" target="_blank" rel="noopener" data-cursor="Buka">${esc(host)} <span aria-hidden="true">↗</span></a>`;
-};
+}).join('');
 // Acara yang memakai tenda n (lihat tendaNos) di hari terdekat: hari ini
 // selama masih ada sesi yang belum selesai, kalau tidak hari acara berikutnya
 // yang memakainya; tak ada lagi → sesi hari ini yang sudah tutup (bisa kosong).
@@ -140,7 +143,7 @@ const sessAt = (n) => {
   return next ? { day: next, rs: sessOn(next, n), now, today } : { day: today, rs, now, today };
 };
 // Nama tenda: tenant pemiliknya, atau acara yang memakainya di hari terdekat
-const boothName = (g, ss = sessAt(Number(g.dataset.n))) => g.dataset.tenant || [...new Set(ss.rs.map((r) => r.title))].join(' / ');
+const boothName = (g, ss = sessAt(Number(g.dataset.n))) => brandsAt(g.dataset.n).join(' & ') || [...new Set(ss.rs.map((r) => r.title))].join(' / ');
 // Jam buka–tutup sesi-sesi itu: hari ini → status Buka / Tutup / Buka jam …;
 // hari lain → "Hari ke-N jam" + label Besok / "Sab, 26 Des".
 const hoursOf = ({ day, rs, now, today }) => {
@@ -168,27 +171,27 @@ const fillTip = (g) => {
   const meta = `Tenda ${pad(g.dataset.n)} · ${CATS[g.dataset.cat].label.replace('Tenda ', '')}`;
   const ss = sessAt(Number(g.dataset.n));
   const who = boothName(g, ss);
-  const logo = who && tenantLogo[who];
+  const brands = brandsAt(g.dataset.n); // dua brand → satu baris per nama, kartu tidak memanjang
+  const logos = brands.map((name) => tenantLogo[name]).filter(Boolean);
   tip.classList.toggle('has-logo', !!who);
-  const mark = logo
-    ? `<span class="booth-tip__logo${logo.dark ? ' is-dark' : ''}"><img src="${esc(logo.src)}" alt="" decoding="async"></span>`
+  const mark = logos.length
+    ? logos.map((logo) => `<span class="booth-tip__logo${logo.dark ? ' is-dark' : ''}"><img src="${esc(logo.src)}" alt="" decoding="async"></span>`).join('<span class="booth-tip__kali" aria-hidden="true">×</span>')
     : `<span class="booth-tip__logo is-icon"><svg class="jico" viewBox="0 0 24 24" aria-hidden="true"><path d="${JICONS[iconKey({ title: ss.rs.length ? ss.rs[0].title : who })]}"/></svg></span>`;
   // tombol ✕ hanya tampil saat tooltip menempel di tenda terpilih (.is-live, lihat CSS)
   const x = '<button type="button" class="booth-tip__x" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   tip.innerHTML = (who
-    ? `${mark}<span class="booth-tip__txt"><small>${esc(meta)}</small><b>${esc(who)}</b>${hoursOf(ss)}${linkOf(g)}</span>`
+    ? `${mark}<span class="booth-tip__txt"><small>${esc(meta)}</small><b>${brands.length > 1 ? brands.map(esc).join('<br>&amp; ') : esc(who)}</b>${hoursOf(ss)}${linkOf(g)}</span>`
     : esc(meta)) + x;
   // latar kotak logo = latar kartunya di daftar brand (logoTone); bingkai ikut
   // warnanya bila tidak putih (sama seperti .is-dark)
-  const img = $('.booth-tip__logo:not(.is-dark) img', tip);
-  if (img) {
+  $$('.booth-tip__logo:not(.is-dark) img', tip).forEach((img) => {
     const fit = () => {
       const tone = img.naturalWidth ? logoTone(img) : '';
       img.parentElement.style.backgroundColor = tone;
       img.parentElement.style.borderColor = tone;
     };
     if (img.complete) fit(); else img.addEventListener('load', fit, { once: true });
-  }
+  });
 };
 // Koordinat layar (clientX/Y). Kartu di atas titik `top`; kalau ruang di
 // atasnya (sampai tepi layar) tidak cukup, dibalik ke bawah titik `bottom`.
@@ -281,18 +284,19 @@ svg.appendChild(groupLayer);
 // Sorotan grup untuk satu tenda: dipakai saat dipilih (klik/ketuk) DAN saat
 // di-hover mouse. g = null → tidak ada sorotan.
 export let picked = null;
+const shares = (n, names) => brandsAt(n).some((x) => names.includes(x)); // tenda n memuat salah satu brand
 const paintGroup = (g) => {
   $$('.booth.is-mate', svg).forEach((x) => x.classList.remove('is-mate'));
   groupLayer.innerHTML = '';
-  const name = g && g.dataset.tenant;
-  svg.classList.toggle('has-pick', !!name);
-  if (!name) return;
+  const names = g ? brandsAt(g.dataset.n) : [];
+  svg.classList.toggle('has-pick', !!names.length);
+  if (!names.length) return;
   // tenda yang sedang dipilih tidak diberi is-mate: aturan is-mate datang
   // belakangan di CSS dan akan mengecilkan skala 1.18 miliknya
   $$('.booth', svg).forEach((x) => {
-    if (x !== g && !x.classList.contains('is-sel') && x.dataset.tenant === name) x.classList.add('is-mate');
+    if (x !== g && !x.classList.contains('is-sel') && shares(x.dataset.n, names)) x.classList.add('is-mate');
   });
-  showGroup(name);
+  showGroup(names);
 };
 const clearSel = () => {
   $$('.booth.is-sel', svg).forEach((x) => x.classList.remove('is-sel'));
@@ -305,8 +309,8 @@ const touching = (a, b) => {
   const gapY = Math.max(a.y, b.y) - Math.min(a.y + a.h, b.y + b.h);
   return (gapX <= 6 && gapY < 0) || (gapY <= 6 && gapX < 0);
 };
-const showGroup = (name) => {
-  const mine = booths.filter((b) => tenantAt[b.n] === name);
+const showGroup = (names) => {
+  const mine = booths.filter((b) => shares(b.n, names));
   const clusters = [];
   mine.forEach((b) => {
     const hit = clusters.filter((c) => c.some((m) => touching(m, b)));
@@ -496,7 +500,7 @@ $$('.seg button').forEach((b) => b.addEventListener('click', () => {
 export const slug = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const firstBoothOf = (name) => $$('.booth', svg)
-  .filter((x) => x.dataset.tenant === name)
+  .filter((x) => brandsAt(x.dataset.n).includes(name))
   .sort((x, y) => x.dataset.n - y.dataset.n)[0];
 // ?tenda=38 (nomor) atau ?tenant=rasa-coffee (slug / nama)
 export const findBooth = (q) => {
@@ -557,7 +561,7 @@ const denahShare = shareMenu(boothShare, () => {
   return {
     url: url.href,
     title: who ? `${who} — ${where}${when} · ${ev}` : `${where} · ${ev}`,
-    logo: (who && tenantLogo[who]) || MB9_LOGO,
+    logo: brandsAt(picked.dataset.n).map((name) => tenantLogo[name]).find(Boolean) || MB9_LOGO,
     file: `mb9-${who ? slug(who) : `tenda-${pad(picked.dataset.n)}`}`,
   };
 });

@@ -77,7 +77,7 @@
   if (off.has('jadwal')) { D.jadwal = {}; $('jadwalSec').hidden = true; }
   if (off.has('asatidz')) D.asatidz = [];
   if (off.has('brand')) {
-    const keep = new Set((D.boothOwners || []).map(([n]) => n));
+    const keep = new Set(D.brandTetap || []);
     D.placements = (D.placements || []).filter(([n]) => keep.has(n));
   }
 
