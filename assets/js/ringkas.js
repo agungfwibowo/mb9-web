@@ -304,9 +304,11 @@
       const a = el(href ? 'a' : 'div', 'logo');
       if (href) Object.assign(a, { href, target: '_blank', rel: 'noopener' });
       const ph = el('div', `logo__img${t.tone === 'dark' ? ' is-dark' : ''}`);
-      const img = Object.assign(document.createElement('img'), { alt: '', loading: 'lazy', decoding: 'async' });
-      if (autoBg) img.addEventListener('load', () => fitBg(img), { once: true });
-      img.src = `../${t.src}${REL && !/[?&]v=/.test(t.src) ? `${t.src.includes('?') ? '&' : '?'}v=${REL}` : ''}`;
+      // tanpa logo → nama brand sebagai teks di kotaknya
+      const img = t.src ? Object.assign(document.createElement('img'), { alt: '', loading: 'lazy', decoding: 'async' }) : el('b', 'logo__teks', t.name);
+      if (!t.src) img.setAttribute('aria-hidden', 'true');
+      if (t.src && autoBg) img.addEventListener('load', () => fitBg(img), { once: true });
+      if (t.src) img.src = `../${t.src}${REL && !/[?&]v=/.test(t.src) ? `${t.src.includes('?') ? '&' : '?'}v=${REL}` : ''}`;
       ph.append(img);
       const nama = el('div', 'logo__nama', t.name);
       if (t.sub) nama.append(el('small', '', t.sub));
@@ -337,7 +339,7 @@
     h.id = 'h-tenant';
     $('tenantSec').hidden = false;
     const baris = geser($('tenant'), h, T.map(([name, file, tone]) => ({
-      name, tone, src: `assets/img/tenant/${file}`, sub: tendaOf[name] ? `Tenda ${tendaOf[name].join(', ')}` : '',
+      name, tone, src: file ? `assets/img/${file.includes('/') ? file : `tenant/${file}`}` : '', sub: tendaOf[name] ? `Tenda ${tendaOf[name].join(', ')}` : '',
     })), 'Tenant', true);
     baris.classList.add('geser__baris--2');
     $('tenant').after(el('p', 'jumlah', `${T.length} brand di Open Gate Bazar & Foodcourt.`));

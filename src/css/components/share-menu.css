@@ -72,7 +72,7 @@
    sisi) — hanya nama yang terlalu panjang yang turun baris, per kata */
 .booth-tip.has-logo { width: max-content; max-width: calc(100vw - 32px); white-space: normal; }
 .booth-tip__txt small { white-space: nowrap; }
-.booth-tip__txt b { overflow-wrap: break-word; }
+.booth-tip__txt b { max-width: 32ch; overflow-wrap: break-word; }
 .booth-tip__hrs { white-space: nowrap; }
 .booth-tip__txt small { font: 700 11px/1.2 var(--mono); color: var(--ink-3); letter-spacing: .04em; text-transform: uppercase; }
 .booth-tip__txt b { font: 700 14px/1.25 var(--mono); }

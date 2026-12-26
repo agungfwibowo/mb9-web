@@ -8,6 +8,8 @@ export const D = window.MB9;
 // tidak tertahan cache browser/service worker.
 const REL = (document.querySelector('script[src*="?v="]')?.src.match(/[?&]v=([^&#]+)/) || [])[1] || '';
 export const ver = (u) => (REL && u && !/[?&]v=/.test(u) ? `${u}${u.includes('?') ? '&' : '?'}v=${REL}` : u);
+// logo tenant: 'x.webp' → img/tenant/x.webp, 'org/x.webp' → img/org/x.webp; tanpa file → ''
+export const tenantImg = (file) => (file ? ver(`assets/img/${file.includes('/') ? file : `tenant/${file}`}`) : '');
 export const $ = (s, c = document) => c.querySelector(s);
 export const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 export const root = document.documentElement;

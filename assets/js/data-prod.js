@@ -192,46 +192,41 @@ window.MB9 = {
     },
   ],
 
+  // [nama, file?, 'dark'?] — file di img/tenant, atau 'folder/file' di img/.
+  // Tanpa file (logo belum ada) → kotaknya berisi nama brand.
   tenants: [
     ['Abaya Nafisah', 'abaya-nafisaah.webp'], ['Abayabaruku', 'abayabaruku.webp', 'dark'], ["Adiani Syar'i", 'adiani-syar-i.webp'],
     ['AKA Travel', 'aka-travel.webp'], ['Akhwatgoods.id', 'akhwatgoods-id.webp'], ['Al Hijaab', 'al-hijaab.webp'],
-    ['Alfa Fitness', 'alfa-fitness.webp'], ['Alkahfi Tour & Travel', 'alkahfi-tour-travel.webp'], ['An Noor Kitchen', 'an-noor-kitchen.webp'], ['Annurwear', 'annurwear.webp', 'dark'],
+    ['Alfa Fitness', 'alfa-fitness.webp'], ['Alkahfi Tour & Travel', 'alkahfi-tour-travel.webp'], ['Amiin Travel', 'org/amiin-travel.webp'], ['An Noor Kitchen', 'an-noor-kitchen.webp'], ['Annurwear', 'annurwear.webp', 'dark'],
     ['Arbaqi', 'arbaqi-honey.webp'], ['Ayam Jukut Juragan', 'ayam-jukut-juragan.webp'], ['Baba Ari', 'baba-ari.webp'],
     ['Baraka Coffee Truck', 'baraka.webp'], ['Baz Store', 'baz-store.webp'], ['Boksa Bakso', 'boksa-bakso.webp'],
     ['Boksa Drink', 'boksa-drink.webp'], ['Buah Segar Medan', 'buah-segar-medan.webp'], ['Burger Kejam Tembung', 'burger-kejam.webp'],
     ['Cerita Cireng', 'cerita-cireng.webp'], ['Churros Faama.eat', 'churros-faama-eat.webp'], ['Dessert by Wedrinkeat', 'wedrinkeat.webp'], ['Dimsum Qoqom', 'dimsum-qoqom.webp'],
     ['Es Teh Poci', 'es-teh-poci-dispora.webp'], ['Es Teh Poci Letdsu', 'es-teh-poci-letdsu.webp'], ['Fastab Coffee', 'fastab-coffee.webp'], ['Fresh Juice Smoothies', 'fresh-juice-smoothies.webp'],
-    ['GNG Shop', 'gng-shop.webp'], ['Goodfriends Co. & Coffee', 'goodfriends-co-coffee.webp'], ['Hamdalah Kitchen', 'hamdalah-kitchen.webp'], ['Hiru Koffee', 'hiru-koffee.webp'],
+    ['GNG Shop', 'gng-shop.webp'], ['Goodfriends Co. & Coffee', 'goodfriends-co-coffee.webp'], ['Hamdalah Kitchen', 'hamdalah-kitchen.webp'], ['Hanya Pagi', 'sponsor/hanya-pagi.webp'], ['Hiru Koffee', 'hiru-koffee.webp'],
     ['House of Hurriyyah', 'house-of-hurriyyah.webp'], ['Itam.id', 'itam-id.webp'], ['Jajanan Umi Rina', 'jajanan-umi-rina.webp'], ['Jalan Bareng Kita Tour & Travel', 'jbk-wisata.webp'],
     ['Jawara Dimsum', 'jawara-dimsum.webp'], ['Jejak Lapar', 'jejak-lapar.webp'], ['Juragan Dimsum', 'juragan-dimsum.webp'],
     ['Jus.True', 'justrue.webp'], ['Kalila Dailywear', 'kalila-dailywear.webp'], ["Kalila Syar'i", 'kalila-syar-i.webp', 'dark'],
     ['Khansa Stores', 'khansa-stores.webp'], ['Khazanah Store', 'khazanah-store.webp'], ['Kitchyurie', 'kitchyurie.webp'],
     ['Koaki.idn', 'koaki-idn.webp'], ['Kopikuh', 'kopikuh.webp'], ['Kuna Patisserie', 'kuna-patisserie.webp'],
     ['Lagilah', 'lagilah.webp'], ['Little Maryamm', 'little-maryamm.webp'], ['Lupis Abu Razqa', 'lupis-abu-razqa.webp'],
-    /* HIDE: tidak ada di folder "Logo Tenant" baru ['Mabit Tour', 'mabit-tour.webp'], */ ['Mahabbah Cake & Cookies', 'mahabbah-cake-cookies.webp'], ['Mamawiwa', 'mamawiwa.webp', 'dark'], ['Martabak Ardhy', 'martabak-ardhy.webp'],
+    ['Mabit Management', 'sponsor/mabit-management.webp'], ['Mabit Tour', 'mabit-tour.webp'], ['Mahabbah Cake & Cookies', 'mahabbah-cake-cookies.webp'], ['Mamawiwa', 'mamawiwa.webp', 'dark'], ['Martabak Ardhy', 'martabak-ardhy.webp'],
     ['Mango Time', 'mango-time.webp'], ['MauLagi Cake & Dessert', 'maulagi-cake-dessert.webp'], ['Maya Salon Muslimah', 'maya-salon-muslimah.webp'],
-    ['Mecca Luxury', 'mecca-luxury.webp'], ['Mie Ayam Abah Shafwah', 'mie-ayam-abah-shafwah.webp'], ['Muda Burger', 'muda-burger.webp'],
+    ['Mecca Luxury', 'mecca-luxury.webp'], ['Mie Ayam Abah Shafwah', 'mie-ayam-abah-shafwah.webp'], ['Miqot Medan', 'org/miqot.webp'], ['Muda Burger', 'muda-burger.webp'],
     ['Mumtaz Store', 'mumtaz-store.webp'], ['Nasi Lemak Malaysia Bangbro', 'nasi-lemak-malaysia-bangbro.webp'], ['Nasgor Basmati Rafka', 'nasgor-basmati-rafka.webp'], ['Nasgor Tiarbah', 'nasgor-tiarbah.webp'],
     ['Nasgor Wagyu Khalid', 'nasgor-wagyu-khalid.webp'], ['NIMERA', 'nimera.webp'], ['Omarabic', 'omarabic.webp'], ['Onbenk Smoothies', 'onbenk-smoothies.webp'],
-    ['Pempek Nabil', 'pempek-nabil.webp'], ['Piknik Halal Tour', 'piknik-halal-tour.webp'], ['Rafka Store', 'rafka-store.webp'],
-    ['Rasa Coffee', 'rasa-coffee.webp'], ['Rihlah Store', 'rihlah-store.webp'], ['Risol Mimi', 'risol-mimi.webp'],
+    ['Pempek Nabil', 'pempek-nabil.webp'], ['Piknik Halal Tour', 'piknik-halal-tour.webp'], ['Poltekkes dr. Rusdi'], ['Rafka Store', 'rafka-store.webp'], ['Ranuna'],
+    ['Rasa Coffee', 'rasa-coffee.webp'], ['Rasyaad TV', 'rasyaad-tv.webp'], ['Rihlah Store', 'rihlah-store.webp'], ['Risol Mimi', 'risol-mimi.webp'], ['RS Sufina Aziz', 'org/rsu-sufina-aziz.webp'],
     ['Samase - Shahih Gallery', 'samase-shahih-gallery.webp'], ['Segerinajaa', 'segerinajaa.webp'], ['Shaffat Arabian Perfume', 'shaffat-parfum-arab-medan.webp'],
     ['Shawarma Al Masri', 'shawarma-al-masri.webp'], ['Shockelat', 'shockelat.webp'], ['Sirun Kebab', 'sirun-kebab.webp'], ['Sumotakomie Steak', 'sumotakomie-steak.webp'],
-    ['SnD Kitchenette', 'snd-kitchenette.webp'], ['Sundae Halalicious', 'sundae-halalicious.webp'], ['Teras Mbonk Drinks', 'teras-mbonk-drinks.webp'],
+    ['SJP Haji & Umroh (PT. Solusindo Jaya Pratama)', 'sponsor/indonesia-mengaji.webp'], ['SnD Kitchenette', 'snd-kitchenette.webp'], ['Sundae Halalicious', 'sundae-halalicious.webp'], ['Teras Mbonk Drinks', 'teras-mbonk-drinks.webp'],
     ['Toko Kopi Sei Tuan', 'toko-kopi-sei-tuan.webp'], ['UMMECC', 'ummecc.webp'], ['Uwais Tour', 'uwais-tour.webp'], ['Warung Tiga Sekawan', 'warung-tiga-sekawan.webp'],
     ['Warung Ummu Aisyah', 'warung-ummu-aisyah.webp'],
     ['Youvieshop', 'youvieshop.webp'], ['YS (Yossi Soselisa)', 'yossi-soselisa.webp'], ['Yuriz.co.id', 'yuriz.webp'], ['Zayn Briyani', 'zayn-briyani.webp'],
   ],
-  // Pemilik tenda yang bukan tenant (tidak tampil di slider/daftar tenant),
-  // tetap dapat tooltip logo, sorot grup & link ?tenant=.
-  // [nama, file di img/tenant — atau 'folder/file' di img/ — opsional]
-  boothOwners: [
-    ['Rasyaad TV', 'rasyaad-tv.webp'],
-    ['Hanya Pagi', 'sponsor/hanya-pagi.webp'], ['SJP Haji & Umroh', 'sponsor/indonesia-mengaji.webp'],
-    ['Mabit Management', 'sponsor/mabit-management.webp'], ['Mabit Tour', 'mabit-tour.webp'],
-    ['Amiin Travel', 'org/amiin-travel.webp'], ['Miqot Medan', 'org/miqot.webp'],
-    ['RS Sufina Aziz', 'org/rsu-sufina-aziz.webp'], ['Poltekkes dr. Rusdi'], ['Ranuna'],
-  ],
+  // Pemilik tenda yang TIDAK ingin ditampilkan di slider/daftar tenant (format
+  // sama dengan tenants). Kosong: semua nama di dokumen panitia ada di tenants.
+  boothOwners: [],
   // Pemilik tenda yang tetap tampil di denah walau 'brand' disembunyikan
   brandTetap: ['Rasyaad TV'],
   // Tautan situs — tampil di tooltip tenda terpilih & menjadikan logo
@@ -241,7 +236,7 @@ window.MB9 = {
     'Lajnah Dakwah Medan': 'https://www.facebook.com/lajnahdakwahmedan/',
     'Hanya Pagi': 'https://hanyapagi.com/',
     'SJP Wisata Tour & Travel': 'https://sjpwisata.com/',
-    'SJP Haji & Umroh': 'https://sjpwisata.com/', // nama tendanya di denah
+    'SJP Haji & Umroh (PT. Solusindo Jaya Pratama)': 'https://sjpwisata.com/', // nama tendanya di denah
     'Uwais Tour': 'https://www.instagram.com/uwais.tour/',
     'SesuaiSunnah.com': 'https://sesuaisunnah.com/',
     'Medan Mengaji': 'https://www.instagram.com/medanmengaji/',
@@ -263,7 +258,7 @@ window.MB9 = {
     // Non-Food
     ['House of Hurriyyah', 15, 16], ['Rihlah Store', 17, 18], ['Ranuna', 17, 18], ['AKA Travel', 19],
     ['Mabit Management', 54], ['Mabit Tour', 55], ['Uwais Tour', 56], ['Youvieshop', 57],
-    ['SJP Haji & Umroh', 58, 59], ['Khazanah Store', 60, 61], ['Abaya Nafisah', 62], ['Yuriz.co.id', 63],
+    ['SJP Haji & Umroh (PT. Solusindo Jaya Pratama)', 58, 59], ['Khazanah Store', 60, 61], ['Abaya Nafisah', 62], ['Yuriz.co.id', 63],
     ['Jalan Bareng Kita Tour & Travel', 64], ['Khansa Stores', 65], ['Baz Store', 65], ['Annurwear', 66],
     ['Itam.id', 66], ['Mecca Luxury', 67], ['Samase - Shahih Gallery', 68], ['Shaffat Arabian Perfume', 87],
     ['Little Maryamm', 87], ['Rafka Store', 88], ['Mumtaz Store', 89], ['Al Hijaab', 90], ['Koaki.idn', 91],
